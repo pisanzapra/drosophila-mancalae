@@ -55,7 +55,7 @@ function makeBrain(E, seed, wiring, shuffle) {
     return x;
   }
 
-  // Fixed input wiring: CSR lists of (sense, weight) for every Kenyon cell, from the hemibrain connectome.
+  // Fixed input wiring: CSR lists of (sense, weight) for every Kenyon cell, from the Male CNS connectome.
   // Each input type (olfactory projection neurons) carries one board sense. shuffle=true keeps every
   // cell's number and strength of inputs but rewires them at random (the control brain).
   const probe = senses(E.newBoard(), 1, 2).length;

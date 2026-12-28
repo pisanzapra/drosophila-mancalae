@@ -1,11 +1,12 @@
-// node train/train.js <players> <extraTurn 0|1> <seconds> [shuffle]
+// node train/train.js <players> <extraTurn 0|1> <seconds> [fly 1-5 | shuffle]
+// Every fly has its own links from board senses to input types, and learns by itself.
 const fs = require('fs'), path = require('path');
 const { makeConfig } = require('../rules.js'), { makeBrain } = require('../brain.js');
 const N = +process.argv[2], X = process.argv[3] === '1', SEC = +process.argv[4];
 const E = makeConfig({ numPlayers: N, pitsPerPlayer: 6, stonesPerPit: 4, captureParity: 'even', terminationMode: 'klasik', grantExtraTurn: X });
-const SH = process.argv[5] === 'shuffle';
-const B = makeBrain(E, 1000 + N, JSON.parse(fs.readFileSync(path.join(__dirname, '../connectome/wiring.json'))), SH);
-let a = 77 + N * 10 + X; // separate random stream for play
+const SH = process.argv[5] === 'shuffle', FLY = +process.argv[5] || 1;
+const B = makeBrain(E, 1000 + N + 100 * (FLY - 1), JSON.parse(fs.readFileSync(path.join(__dirname, '../connectome/wiring.json'))), SH);
+let a = 77 + N * 10 + X + 1000 * (FLY - 1); // separate random stream for play
 const R = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 const CAP = 400;
 function selfPlay(alpha, eps) {
@@ -43,9 +44,9 @@ function match(hero, foe, games) {
 }
 const t0 = Date.now(); let g = 0;
 while (Date.now() - t0 < SEC * 1000) { const f = (Date.now() - t0) / SEC / 1000; selfPlay(0.05 * (1 - f) + 0.004, 0.12 * (1 - f) + 0.02); g++; }
-const G = 1200, out = { N, extraTurn: X, wiring: SH ? 'shuffled' : 'real', games: g, evalGames: G, chance: +(100 / N).toFixed(1),
+const G = 1200, out = { N, fly: FLY, extraTurn: X, wiring: SH ? 'shuffled' : 'real', games: g, evalGames: G, chance: +(100 / N).toFixed(1),
   trained_vs_greedy: match('trained', 'greedy', G), trained_vs_random: match('trained', 'random', G), greedy_vs_random: match('greedy', 'random', G) };
 let mx = 0; for (const v of B.w) mx = Math.max(mx, Math.abs(v));
 const q = Int8Array.from(B.w, v => Math.round(v / mx * 127));
-fs.writeFileSync(path.join(__dirname, `w${N}${X ? 'x' : ''}${SH ? '_shuffled' : ''}.json`), JSON.stringify({ ...out, scale: mx / 127, w: Buffer.from(q.buffer).toString('base64') }));
+fs.writeFileSync(path.join(__dirname, `w${N}${X ? 'x' : ''}${SH ? '_shuffled' : '_' + FLY}.json`), JSON.stringify({ ...out, scale: mx / 127, w: Buffer.from(q.buffer).toString('base64') }));
 console.log(JSON.stringify(out));

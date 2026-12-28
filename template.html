@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Fly mancala</title>
-<meta name="claude:search" content="A 3D mancala (Mangala) game for 2 to 5 players in which fruit flies carry seeds around a banana-slice board. Beside it, a 3D viewer shows more than 2,000 real fruit fly neurons from the hemibrain connectome, which light up as the playing fly weighs each move. Watch flies play or take a seat yourself. Similar to a small Neuroglancer or FlyWire view joined to a board game.">
+<meta name="claude:search" content="A 3D mancala (Mangala) game for 2 to 5 players in which fruit flies carry seeds around a banana-slice board. Beside it, a 3D viewer shows a whole fruit fly brain with more than 6,000 real neurons from the Male CNS connectome. A wave of activity crosses it as the playing fly weighs each move. Watch flies play or take a seat yourself. Similar to a small Neuroglancer or FlyWire view joined to a board game.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#17191b;--deep:#212427;--cream:#ece9e2;--ink:#17191b;--leaf:#f2a65a;--line:#3b4045}
@@ -19,7 +19,7 @@ header{padding-block:18px 6px;display:flex;flex-wrap:wrap;gap:4px 18px;align-ite
 #tools{max-width:1240px;margin:0 auto 12px;padding-inline:max(16px,3vw);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}#tools button{font-size:14px;padding:0 12px}
 #now{display:block;font-size:22px;font-weight:600;color:#ffd9a8;min-height:30px}#who{font-size:14px;font-weight:700;color:#f2a65a;display:block}
 #live{max-width:1240px;margin:0 auto 20px;padding-inline:max(16px,3vw)}#live>div{background:#050607;border-radius:8px;padding:12px 16px}
-#live .row{justify-content:space-between}#live b{font-size:18px}#num{font-weight:700;color:#f2a65a;font-variant-numeric:tabular-nums}#raster{display:block;width:100%;height:190px}
+#live .row{justify-content:space-between}#live b{font-size:18px}#num{font-weight:700;color:#f2a65a;font-variant-numeric:tabular-nums}#raster{display:block;width:100%;height:212px}
 #panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-bottom:36px}
 #pits button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--cream);background:#fff3;cursor:pointer;padding:0;min-height:0;width:40px;height:40px}
 #pits button:hover{background:#fff8}
@@ -41,13 +41,13 @@ footer>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 4
 .bar div{position:relative;height:24px;background:#d2cec4;border-radius:2px}.bar div i{display:block;height:100%;background:#a34a12;border-radius:2px}.bar div u{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff;border:1px solid #1d2022}.bar{margin-bottom:6px}
 @media(max-width:980px){#panels{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){#views,footer>div{grid-template-columns:minmax(0,1fr)}.view{height:460px}}
 </style></head><body>
-<header><h1>Fly mancala</h1><p>Drosophilid flies at a banana slice, thinking with real fly brain wiring.</p></header>
+<header><h1>Fly mancala</h1><p>Drosophilid flies at a banana slice, each with its own network on real fly brain wiring.</p></header>
 <main>
 <div id="views">
 <div class="view" id="stage"><canvas id="c" role="img" aria-label="3D banana slice mancala board with flies"></canvas><div id="pits"></div><div class="cap" id="say" aria-live="polite"></div></div>
-<div class="view" id="net"><canvas id="brain" role="img" aria-label="3D view of real fruit fly neurons; the ones firing for the current move glow"></canvas><div class="cap"><span id="bt">Mushroom body</span><span id="now"></span><span id="who">Loading 15 MB of real neurons…</span></div></div>
+<div class="view" id="net"><canvas id="brain" role="img" aria-label="3D view of real fruit fly neurons; the ones firing for the current move glow"></canvas><div class="cap"><span id="bt">Fly brain</span><span id="now"></span><span id="who">Loading 18 MB of real neurons…</span></div></div>
 </div>
-<div id="tools"><div class="row" id="views3" role="group" aria-label="Brain view"><button data-v="follow" aria-pressed="true">Follow the player</button><button data-v="angled">Angled</button><button data-v="front">Front</button><button data-v="side">Side</button><button data-v="top">Top</button></div><div class="row" id="layers" role="group" aria-label="Neurons shown"></div></div>
+<div id="tools"><div class="row" id="views3" role="group" aria-label="Brain view"><button data-v="follow" aria-pressed="true">Follow the player</button><button data-v="whole" aria-pressed="true">Whole brain</button><button data-v="learn">Learning centres</button><button data-v="angled">Angled</button><button data-v="front" aria-pressed="true">Front</button><button data-v="side">Side</button><button data-v="top">Top</button></div><div class="row" id="layers" role="group" aria-label="Neurons shown"></div></div>
 <div id="live"><div><div class="row"><b>Spikes, live</b><span id="num"></span><button id="slow" aria-pressed="false">Slow motion</button></div><canvas id="raster" role="img" aria-label="Scrolling chart in which every dot is one spike of one neuron"></canvas></div></div>
 <div id="panels">
 <div class="box" style="align-content:start"><h2>At the board</h2><div id="seats"></div></div>
@@ -59,10 +59,10 @@ footer>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 4
 </div></main>
 <footer><div>
 <section><h2>How to play</h2><p>Pick one of your six pits. One seed stays behind and the rest are dropped one by one, anticlockwise. A single seed moves to the next pit. You pass your own bowl but skip everyone else's.</p><p>If your last seed makes an even number in someone else's pit, you take them all. The game ends when the player to move has no seeds left in their pits. Everyone then keeps what is on their own side.</p></section>
-<section><h2>What you see in the brain</h2><p>These are the traced shapes of real neurons from one female fruit fly, simplified for the web: every line drawn lies within 0.9 micrometres of the original, but the finest twigs are left out. You are looking at the mushroom body of the fly's right side, where flies learn and remember. The scan covers about half of the central brain, so whole-brain pictures with two mirrored halves look different. Click a fly to see its network. Drag to turn, scroll to zoom, and click a neuron to see its type and ID.</p><p>Each input type carries one thing the fly senses on the board. It reaches the 1,927 Kenyon cells through the real synapse counts. About 5% of them fire. Grey neurons are quiet. A neuron turns orange and white when it spikes, then cools back to grey, and each dot in the chart is one spike. Every thought is one wave: inputs, Kenyon cells, outputs. Pause freezes the moment.</p></section>
-<section><h2>What is real and what is not</h2><p>The shapes and the wiring from inputs to Kenyon cells are real. Which input stands for which board sense is made up, because no fly has seen a mancala board. The final score comes from one learned sum over the Kenyon cells, trained by self-play, not from the drawn output cells. That network decides which Kenyon cells fire. The exact spike times are simulated and slowed down, not recorded from a fly.</p><p>Data: hemibrain v1.2, Scheffer et al. 2020, Janelia FlyEM and Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></section>
+<section><h2>What you see in the brain</h2><p>This is a whole fruit fly brain seen from the front, with both halves. The lines are real neurons traced from one male <i class="sp">Drosophila melanogaster</i>. It shows 6,775 of the brain's many tens of thousands of neurons, without their finest twigs. Click a fly to see its own network. While it waits for its turn, you see it imagine its own moves. Drag to turn, scroll to zoom, and click a neuron to see its type and ID.</p><p>Grey neurons are quiet. A neuron flashes in the colour of the fly you are watching when it spikes, then cools back to grey, and each dot in the chart is one spike.</p><p>Every thought is one wave. Inputs carry what the fly senses on the board to the 4,064 Kenyon cells of both learning centres, where about 5% fire. Their signal goes to the output neurons, then to the next neurons, and last to neurons that carry commands down to the body. Pause freezes the moment.</p></section>
+<section><h2>What is real and what is not</h2><p>The shapes are real, and so are the connections along the whole path. Which input stands for which board sense is made up, because no fly has seen a mancala board.</p><p>The move is chosen by one learned sum over the Kenyon cells, trained by self-play. What happens after them on screen follows real connections but does not affect the move. It leaves out that some neurons calm others down instead of exciting them. Spike times are simulated and slowed down, not recorded from a fly. "Other neurons" are there for shape and never light up.</p><p>Data: Male CNS v1.0, <a href="https://doi.org/10.1016/j.cell.2026.08.015">Berg et al. 2026</a>, Janelia FlyEM and partners, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: a subset of neurons, simplified shapes.</p></section>
 <section><h2>Does the training help?</h2><p>Share of games won by one trained fly against greedy flies, which only grab the most seeds now. The white marker shows pure luck.</p><div id="bars"></div><p id="barnote"></p></section>
-<section><h2>Who can sit down</h2><p><b>You</b> choose a pit by clicking it. <b>Trained fly</b> weighs seeds now against what it expects later. <b>Greedy fly</b> only looks at seeds now. <b>Newborn fly</b> picks at random.</p><p>All five species belong to the family Drosophilidae: <i class="sp">Drosophila melanogaster</i>, <i class="sp">D. suzukii</i> (spotted wings), <i class="sp">D. virilis</i>, <i class="sp">Zaprionus indianus</i> (white stripes) and <i class="sp">D. hydei</i>. The neurons on screen are always from <i class="sp">D. melanogaster</i>. Trained flies share the same network, but each sees the board from its own seat, so different cells fire.</p></section>
+<section><h2>Who can sit down</h2><p><b>You</b> choose a pit by clicking it. <b>Trained fly</b> weighs seeds now against what it expects later. <b>Greedy fly</b> only looks at seeds now. <b>Newborn fly</b> picks at random.</p><p>All five species belong to the family Drosophilidae: <i class="sp">Drosophila melanogaster</i>, <i class="sp">D. suzukii</i> (spotted wings), <i class="sp">D. virilis</i>, <i class="sp">Zaprionus indianus</i> (white stripes) and <i class="sp">D. hydei</i>. The neurons on screen are always from <i class="sp">D. melanogaster</i>. Every fly uses the same scanned neurons, but each has its own links from board senses to inputs and its own training, so different cells fire and they judge moves differently.</p></section>
 </div></footer>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script src="wiring.js"></script>
 <script>
@@ -80,12 +80,12 @@ const FLY=[
  {n:'D. melanogaster',c:'#d8703f',body:'#b98246',band:'#4a2a14',eye:'#a3160f',size:1},
  {n:'D. suzukii',c:'#d9b13b',body:'#b0702c',band:'#3b2110',eye:'#b01c14',size:1.04,spot:1},
  {n:'D. virilis',c:'#5d8fc2',body:'#5b4a3c',band:'#241a13',eye:'#7d0f12',size:1.16},
- {n:'Z. indianus',c:'#e4e1d8',body:'#a4521f',band:'#6b3112',eye:'#8c1712',size:1.02,stripes:1},
+ {n:'Z. indianus',c:'#b78cf0',body:'#a4521f',band:'#6b3112',eye:'#8c1712',size:1.02,stripes:1},
  {n:'D. hydei',c:'#7fa46a',body:'#6e5138',band:'#1f140c',eye:'#5e0d0f',size:1.12,mottle:1}];
 const KINDS={you:'You',trained:'Trained fly',greedy:'Greedy fly',random:'Newborn fly'};
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let cfg={n:4,extra:false,kinds:['trained','trained','trained','trained','trained'],speed:1};
-let E,B,board,shown,turn,past,run=0,paused=false,flies=[],hot=null,over=false,choose=null,loose=[];
+let E,brains,board,shown,turn,past,run=0,paused=false,flies=[],hot=null,over=false,choose=null,loose=[];
 const cv=$('c'),V=THREE.Vector3;
 
 // ---------- layout (unit square, anticlockwise like the sowing) ----------
@@ -162,7 +162,7 @@ function backdrop(){
 const tmp=new V();
 // slow device: draw both views at a lower resolution, in two steps
 let quality=1,ft=0,fn=0,fl=0;
-function adapt(t){const d=t-fl;fl=t;if(d>1000||document.hidden)return;ft+=d;if(++fn<25)return;const a=ft/fn;ft=fn=0;if(a>50&&quality>.5){quality=quality>.7?.7:.5;size()}}
+function adapt(t){const d=t-fl;fl=t;if(document.hidden||d>8000){ft=fn=0;return}ft+=d;if(++fn<4||ft<1500)return;const a=ft/fn;ft=fn=0;if(a>50&&quality>.35){quality=quality>.7?.7:quality>.5?.5:.35;size()}}
 function draw(t){adapt(t);
   requestAnimationFrame(draw);if(!E||!set)return;for(const f of flies)step(f,t);
   if(seen.stage){ns=0;
@@ -173,41 +173,41 @@ function draw(t){adapt(t);
   brainStep(t);if(seen.net)drawNet(t);if(seen.live)drawRaster(t)}
 const seen={stage:true,net:true,live:true};const io=new IntersectionObserver(l=>l.forEach(e=>{seen[e.target.id]=e.isIntersecting}));
 
-// ---------- 3D brain: real hemibrain neurons ----------
+// ---------- 3D brain: real Male CNS neurons ----------
 const ng=new THREE.WebGLRenderer({canvas:$('brain'),antialias:true,alpha:true}),ns3=new THREE.Scene(),nc=new THREE.PerspectiveCamera(36,1,.05,50),no=new THREE.OrbitControls(nc,$('brain'));
-no.enableDamping=true;no.minDistance=.25;no.maxDistance=8;
-const LAY={pn:['Inputs','#d9c26a',1],kc:['Kenyon cells','#8fb7b3',1],mbon:['Outputs','#c48f9f',1],apl:['APL','#8d9cc0',0],dan:['Dopamine','#b8776f',0],roi:['Brain outline','#ffffff',1],all:['Solid anatomy','#ffffff',0]};
+no.enableDamping=true;no.minDistance=.25;no.maxDistance=18;
+const LAY={pn:['Inputs','#d9c26a',1],kc:['Kenyon cells','#8fb7b3',1],mbon:['Outputs','#c48f9f',1],next:['Next neurons','#8fa6d8',1],dn:['Commands to the body','#9cc48a',1],bg:['Other neurons','#8a8f94',1],apl:['APL','#8d9cc0',0],dan:['Dopamine','#b8776f',0],roi:['Brain outline','#ffffff',1],all:['Solid anatomy','#ffffff',0]};
 const kcCol=t=>t.startsWith('KCg')?'#7fb5ad':t.startsWith("KCa'")?'#c29a72':'#9a8fc0';
-const nets={};let regions=null,paintOn=0;
+const tint={value:new THREE.Color('#f08a3a')},nets={},zones={whole:{at:new V(),half:2.3},learn:{at:new V(),half:1.05}};let zone='whole',angle='front';let regions=null,paintOn=0;
 const bytes=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
-const VERT=`attribute vec2 corner;attribute vec3 a;attribute vec3 b;attribute vec4 info;uniform sampler2D tex;uniform float count,wide,front,solid,power;uniform vec2 px;varying vec4 col;varying float side;varying float lit;
+const VERT=`attribute vec2 corner;attribute vec3 a;attribute vec3 b;attribute vec4 info;uniform sampler2D tex;uniform float count,wide,front,solid,power;uniform vec2 px;uniform vec3 tint;varying vec4 col;varying float side;varying float lit;
 void main(){vec4 A=projectionMatrix*modelViewMatrix*vec4(a,1.),B=projectionMatrix*modelViewMatrix*vec4(b,1.);vec4 P=mix(A,B,corner.x);
 vec2 d=(B.xy/B.w-A.xy/A.w)*px;d=length(d)>1e-5?normalize(d):vec2(1.,0.);vec2 n=vec2(-d.y,d.x);
 vec4 c=texture2D(tex,vec2((info.x*65535.+.5)/count,.5));float s=mix(info.z,info.w,corner.x);float age=front-c.a-s*.3;float on=age>0.?min(1.,exp(-age*4.5)*1.25)*power:0.;float head=0.;
 float w=max(info.y*projectionMatrix[1][1]*px.y*.5/P.w*wide,mix(.4,1.35,max(on,solid*.5)));w*=1.+on*.9;
-P.xy+=n*corner.y*w/px*2.*P.w;gl_Position=P;side=corner.y;lit=min(1.,on);vec3 hot=on<.5?mix(vec3(.5,.03,.08),vec3(1.,.36,.04),on*2.):mix(vec3(1.,.36,.04),vec3(1.,.95,.72),on*2.-1.);col=vec4(mix(mix(vec3(.42,.47,.52),c.rgb*.75,solid),hot,smoothstep(.02,.2,on)),1.);}`;
+P.xy+=n*corner.y*w/px*2.*P.w;gl_Position=P;side=corner.y;lit=min(1.,on);vec3 hot=on<.5?mix(tint*.35,tint,on*2.):mix(tint,vec3(1.,.98,.92),(on*2.-1.)*.8);col=vec4(mix(mix(vec3(.42,.47,.52),c.rgb*.75,solid),hot,smoothstep(.02,.2,on)),1.);}`;
 const FRAG=`precision highp float;varying vec4 col;varying float side;varying float lit;uniform float solid,ghost;void main(){float sh=.45+.55*sqrt(max(0.,1.-side*side));vec3 c=col.rgb*sh;
 if(solid>.5){gl_FragColor=vec4(c*mix(.62,1.5,lit),1.);return;}float al=mix(ghost,.95,lit);gl_FragColor=vec4(c*al*mix(1.,1.25,lit),al*mix(1.,.3,lit));}`;
 function loadNet(D){
-  const k=1/65535*2.2,quad=new Float32Array([0,-1,0,1,1,-1,1,1]),mid=new V(.5,-.5,.5);
-  const fix=(x,y,z)=>new V(x,-z,y);// front of the head towards you, top of the head up
+  const k=1/65535*4.4,quad=new Float32Array([0,-1,0,1,1,-1,1,1]),mid=new V(.5,-.5,.5);
+  const fix=(x,y,z)=>new V(x,y,z);
   const colour={kc:WIRING.kcType.map(kcCol),pn:D.cells.pn.map(()=>LAY.pn[1])};
   for(const [name,G] of Object.entries(D.groups)){
     const s=bytes(G.seg,Uint16Array),n=s.length/10,A=new Float32Array(n*3),B2=new Float32Array(n*3),I=new Uint16Array(n*4);
-    for(let i=0;i<n;i++){const j=i*10;A[i*3]=s[j]*k;A[i*3+1]=-s[j+2]*k;A[i*3+2]=s[j+1]*k;B2[i*3]=s[j+3]*k;B2[i*3+1]=-s[j+5]*k;B2[i*3+2]=s[j+4]*k;I[i*4]=s[j+6];I[i*4+1]=s[j+7];I[i*4+2]=s[j+8];I[i*4+3]=s[j+9]}
+    for(let i=0;i<n;i++){const j=i*10;A[i*3]=s[j]*k;A[i*3+1]=s[j+1]*k;A[i*3+2]=s[j+2]*k;B2[i*3]=s[j+3]*k;B2[i*3+1]=s[j+4]*k;B2[i*3+2]=s[j+5]*k;I[i*4]=s[j+6];I[i*4+1]=s[j+7];I[i*4+2]=s[j+8];I[i*4+3]=s[j+9]}
     const geo=new THREE.InstancedBufferGeometry();geo.setAttribute('corner',new THREE.BufferAttribute(quad,2));geo.setIndex([0,2,1,1,2,3]);geo.setAttribute('a',new THREE.InstancedBufferAttribute(A,3));geo.setAttribute('b',new THREE.InstancedBufferAttribute(B2,3));geo.setAttribute('info',new THREE.InstancedBufferAttribute(I,4,true));geo.instanceCount=n;
     const px=new Float32Array(G.n*4),c=new THREE.Color();for(let i=0;i<G.n;i++){c.set(colour[name]?colour[name][i]:LAY[name][1]);px.set([c.r,c.g,c.b,-99],i*4)}
     const tex=new THREE.DataTexture(px,G.n,1,THREE.RGBAFormat,THREE.FloatType);tex.needsUpdate=true;
-    const mat=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms:{tex:{value:tex},count:{value:G.n},wide:{value:1.5*k*65535},front:{value:0},power:{value:{kc:1,pn:.75,mbon:.5,apl:.3,dan:1}[name]},solid:{value:0},ghost:{value:name==='kc'?.016:.02},px:{value:new THREE.Vector2(1,1)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendEquation:THREE.AddEquation});
+    const mat=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms:{tint,tex:{value:tex},count:{value:G.n},wide:{value:1.5*k*65535},front:{value:0},power:{value:{kc:1,pn:.8,mbon:.6,next:.75,dn:1,apl:.3,dan:1,bg:0}[name]},solid:{value:0},ghost:{value:{kc:.012,bg:.034}[name]||.02},px:{value:new THREE.Vector2(1,1)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendEquation:THREE.AddEquation});
     const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;ns3.add(mesh);
     const q=bytes(G.soma,Float32Array),m=q.length/5,som=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshBasicMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),Math.max(1,m)),own=[],pos=[];
     for(let i=0;i<m;i++){const j=i*5,r=q[j+4]*k*.8;own.push(q[j]);pos.push([fix(q[j+1]*k,q[j+2]*k,q[j+3]*k),r]);som.setMatrixAt(i,mat4.compose(fix(q[j+1]*k,q[j+2]*k,q[j+3]*k),quat.identity(),new V(r,r,r)));c.fromArray(px,q[j]*4);som.setColorAt(i,c)}
     som.count=m;som.frustumCulled=false;ns3.add(som);nets[name]={mesh,som,own,pos,px,tex,mat,A,I,n:G.n}}
   regions=new THREE.Group();ns3.add(regions);let mbc=new V(),cnt=0;
-  for(const [name,R] of Object.entries(D.rois)){const v=bytes(R.v,Float32Array),p=new Float32Array(v.length);for(let i=0;i<v.length;i+=3){p[i]=v[i]*k;p[i+1]=-v[i+2]*k;p[i+2]=v[i+1]*k}
-    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));geo.setIndex(new THREE.BufferAttribute(bytes(R.f,Uint16Array),1));geo.computeVertexNormals();geo.computeBoundingSphere();if(name!=='AL'&&name!=='brain'){mbc.add(geo.boundingSphere.center);cnt++}
-    regions.add(new THREE.Mesh(geo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(name==='brain'?'#6f8296':'#8fa1b3')}},vertexShader:'varying float r;void main(){vec4 p=modelViewMatrix*vec4(position,1.);r=1.-abs(dot(normalize(normalMatrix*normal),normalize(p.xyz)));gl_Position=projectionMatrix*p;}',fragmentShader:'varying float r;uniform vec3 c;void main(){gl_FragColor=vec4(c*(.003+.075*pow(r,3.)),1.);}'})))}
-  mbc.multiplyScalar(1/cnt);no.target.copy(mbc);nc.position.copy(mbc).add(new V(-2.48,.72,3.08));no.update();
+  for(const [name,R] of Object.entries(D.rois)){const v=bytes(R.v,Float32Array),p=new Float32Array(v.length);for(let i=0;i<v.length;i+=3){p[i]=v[i]*k;p[i+1]=v[i+1]*k;p[i+2]=v[i+2]*k}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));geo.setIndex(new THREE.BufferAttribute(bytes(R.f,Uint16Array),1));geo.computeVertexNormals();geo.computeBoundingSphere();if(name==='shell')zones.whole.at.copy(geo.boundingSphere.center);else if(!name.startsWith('AL')){mbc.add(geo.boundingSphere.center);cnt++}
+    regions.add(new THREE.Mesh(geo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(name==='shell'?'#7d93aa':'#8fa1b3')}},vertexShader:'varying float r;void main(){vec4 p=modelViewMatrix*vec4(position,1.);r=1.-abs(dot(normalize(normalMatrix*normal),normalize(p.xyz)));gl_Position=projectionMatrix*p;}',fragmentShader:'varying float r;uniform vec3 c;void main(){gl_FragColor=vec4(c*(.005+.13*pow(r,2.5)),1.);}'})))}
+  zones.learn.at.copy(mbc.multiplyScalar(1/cnt));view();
   $('layers').innerHTML=Object.entries(LAY).map(([k,[n,c,on]])=>`<button data-l="${k}" aria-pressed="${!!on}">${n}</button>`).join('');layers();
   $('who').textContent='Drag to turn, scroll to zoom, click a neuron or a fly';if(last)glow(...last)}
 function layers(){for(const b of $('layers').children){const on=b.getAttribute('aria-pressed')==='true',l=b.dataset.l;if(nets[l]){nets[l].mesh.visible=nets[l].som.visible=on}else if(l==='roi')regions.visible=on;else for(const n of Object.values(nets)){n.mat.uniforms.solid.value=+on;n.mat.depthWrite=on;n.mat.transparent=!on;n.mat.needsUpdate=true;0}}}
@@ -217,49 +217,56 @@ let last=null;const outs=WIRING.mbon.map(()=>0);WIRING.out.forEach(([k,m,w])=>{o
 // Which Kenyon cells fire comes from the playing network. When they fire is simulated: inputs spike at random,
 // faster when their sense is stronger; an output cell charges up with each spike by its real synapse count.
 let clock=0,lastT=0,drv=null,onset=0,until=0,count10=[];const spikes=[],marksL=[],kcv=new Float32Array(WIRING.kc.length),mbv=new Float32Array(WIRING.mbon.length),toOut=WIRING.kc.map(()=>[]);WIRING.out.forEach(([k,m,w])=>toOut[k].push([m,w/outs[m]]));
-let firing=[],aplv=0;const GAIN=12,ROW={pn:0,kc:1,mbon:2};
-function fireCell(name,i){const n=nets[name];if(n){n.px[i*4+3]=clock;n.dirty=true}if(name in ROW)spikes.push([clock,ROW[name],i/(name==='kc'?WIRING.kc.length:name==='pn'?netCells.length||127:WIRING.mbon.length),'#f08a3a'])}
+const chain=(links,from,to)=>{const z=to.map(()=>0),o=from.map(()=>[]);for(const l of links)z[l[1]]+=l[2];for(const [a,b,w] of links)o[a].push([b,w/z[b]]);return{o,v:new Float32Array(to.length)}};
+const toNext=chain(WIRING.toNext,WIRING.mbon,WIRING.next),toDn=chain(WIRING.toDn,WIRING.next,WIRING.dn),pass=(c,i,gain,name)=>{for(const [m,w] of c.o[i]){c.v[m]+=w*gain;if(c.v[m]>1){c.v[m]-=1;queue.push([clock+.12+Math.random()*.14,name,m])}}};
+let firing=[],aplv=0;const GAIN=12,ROW={pn:0,kc:1,mbon:2,next:3,dn:4};
+function fireCell(name,i){const n=nets[name];if(n){n.px[i*4+3]=clock;n.dirty=true}if(name in ROW)spikes.push([clock,ROW[name],i/(name==='kc'?WIRING.kc.length:name==='pn'?netCells.length||258:WIRING[name].length),FLY[shownFly()-1].c])}
 // ---------- whose brain is on screen ----------
 let focus=0;const shownFly=()=>focus||Math.max(1,turn);
 function title(){const p=shownFly(),k=cfg.kinds[p-1];$('bt').innerHTML=sp(`${FLY[p-1].n}: `+(k==='trained'?p===turn&&!over?'playing':'watching':k==='you'?'you play this one, so no network':k==='greedy'?'only counts seeds, no network':'guesses, no network'))}
 function look(p){focus=p;spikes.length=marksL.length=count10.length=queue.length=0;onset=-9;for(const n of Object.values(nets)){for(let i=0;i<n.n;i++)n.px[i*4+3]=-99;n.dirty=true}
   for(const b of document.querySelectorAll('[data-eye]'))b.setAttribute('aria-pressed',+b.dataset.eye===focus);$('views3').firstChild.setAttribute('aria-pressed',!focus);title();$('now').textContent='';if(turn>0&&!over)react('Looks at the board')}
 // the fly on screen runs its network on the board as seen from its own seat
-function react(label,soft){const p=shownFly();if(cfg.kinds[p-1]!=='trained')return;const n=turn>0?turn:p;glow(B.fire(shown,p,n),B.drive(shown,p,n),700,label,soft)}
-const view=v=>{const d=4,q={angled:[-.62,.18,.77],front:[0,.12,1],side:[-1,.12,.02],top:[0,1,.02]}[v];nc.position.copy(no.target).add(new V(...q).multiplyScalar(d));no.update()};
-$('views3').onclick=e=>{const v=e.target.dataset.v;if(v==='follow')look(0);else if(v)view(v)};
+function react(label,soft){const p=shownFly();if(cfg.kinds[p-1]!=='trained')return;const n=turn>0?turn:p;const B=brains[p-1];glow(B.fire(shown,p,n),B.drive(shown,p,n),700,label,soft)}
+// while it waits, a picked fly keeps imagining its own moves on the current board
+let dream=0;function imagine(){const p=focus;if(!p||p===turn||over||turn<1||cfg.kinds[p-1]!=='trained'||clock-onset<2.1||queue.length)return;
+  const B=brains[p-1],o=B.think(shown,p,'trained','parity').filter(o=>o.on.length);if(!o.length)return;const c=o[dream++%o.length];glow(c.on,B.drive(c.nb,p,c.res.nextPlayer),700,`Imagines ${pit(c.move).toLowerCase()}`)}
+const view=()=>{const Z=zones[zone],w=$('net').clientWidth,h=$('net').clientHeight,q={angled:[-.55,.25,.8],front:[0,.1,1],side:[-1,.1,.02],top:[0,1,.02]}[angle];
+  no.target.copy(Z.at);nc.position.copy(Z.at).add(new V(...q).normalize().multiplyScalar(Z.half/(.325*Math.min(1.25,w/h))+Z.half*(zone==='learn'?.35:.02)));no.update();
+  for(const b of $('views3').children){const v=b.dataset.v;if(v!=='follow')b.setAttribute('aria-pressed',v===zone||v===angle)}};
+$('views3').onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==='follow')return look(0);if(zones[v])zone=v;else angle=v;view()};
 {let x,y;cv.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY});cv.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>6)return;const b=cv.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;let best=Math.max(34,b.width*.075),hit=0;
   for(const f of flies){const q=f.mod.o.position.clone();q.y+=.3;q.project(cam);const d=Math.hypot((q.x+1)/2*b.width-X,(1-q.y)/2*b.height-Y);if(d<best){best=d;hit=f.p}}if(hit)look(hit)})}
 const halo=add(sc,new THREE.RingGeometry(.78,.86,56),new THREE.MeshBasicMaterial({color:lin('#f08a3a'),transparent:true,opacity:.9,depthWrite:false}),0,.02,0);halo.rotation.x=-Math.PI/2;halo.castShadow=false;
 let queue=[];
-function glow(on,drive,ms,label,soft){if(soft&&clock-onset<1)return;last=on&&on.length?[on,drive,ms,label]:null;firing=on||[];drv=firing.length?drive:null;if(label)marksL.push([clock,label]);
+function glow(on,drive,ms,label,soft){if(soft&&clock-onset<1.4)return;last=on&&on.length?[on,drive,ms,label]:null;firing=on||[];drv=firing.length?drive:null;if(label)marksL.push([clock,label]);
   $('now').textContent=label?label.endsWith('?')?`Weighing ${label.slice(0,-1).toLowerCase()}`:label.endsWith('!')?`Chooses ${label.slice(0,-1).toLowerCase()}`:label:'Watching the seeds land';
-  if(!drv){$('now').textContent='';return}onset=clock;until=clock+1;mbv.fill(0);
+  if(!drv){$('now').textContent='';return}onset=clock;until=clock+1;mbv.fill(0);toNext.v.fill(0);toDn.v.fill(0);
   netCells.forEach((ty,i)=>{const x=Math.max(0,(drv[ty]||0)*1.5-.5);if(Math.random()<x*1.4){const t=clock+Math.random()*.22;queue.push([t,'pn',i]);if(Math.random()<x)queue.push([t+.1+Math.random()*.08,'pn',i])}});
   for(const k of firing){const t=clock+.3+Math.random()*.28;queue.push([t,'kc',k]);if(Math.random()<.5)queue.push([t+.12,'kc',k])}}
-function brainStep(t){const dt=Math.min(.25,(t-lastT)/1000)*(paused?0:Math.min(4,pace()));lastT=t;if(!dt)return;clock+=dt;
-  const due=queue.filter(e=>e[0]<=clock);if(due.length){queue=queue.filter(e=>e[0]>clock);for(const [,n,i] of due){fireCell(n,i);
-    if(n==='kc'){count10.push(clock);aplv+=1/40;if(aplv>1){aplv=0;fireCell('apl',0)}for(const [m,w] of toOut[i]){mbv[m]+=w*GAIN;if(mbv[m]>1){mbv[m]-=1;queue.push([clock+.14+Math.random()*.08,'mbon',m])}}}}}
+function brainStep(t){const dt=Math.min(.25,(t-lastT)/1000)*(paused?0:Math.min(4,pace()));lastT=t;if(!dt)return;clock+=dt;imagine();
+  const due=queue.filter(e=>e[0]<=clock);if(due.length){queue=queue.filter(e=>e[0]>clock);for(const [,n,i] of due){fireCell(n,i);if(n==='mbon')pass(toNext,i,1.4,'next');else if(n==='next')pass(toDn,i,2,'dn');
+    if(n==='kc'){count10.push(clock);aplv+=1/40;if(aplv>1){aplv=0;fireCell('apl',0);fireCell('apl',1)}for(const [m,w] of toOut[i]){mbv[m]+=w*GAIN;if(mbv[m]>1){mbv[m]-=1;queue.push([clock+.14+Math.random()*.08,'mbon',m])}}}}}
   while(spikes.length&&spikes[0][0]<clock-SPAN)spikes.shift();while(marksL.length&&marksL[0][0]<clock-SPAN)marksL.shift();while(count10.length&&count10[0]<clock-.5)count10.shift()}
 const SPAN=6,rc=$('raster'),rx=rc.getContext('2d');let numT=0;
 function drawRaster(t){const w=rc.clientWidth,h=rc.clientHeight,k=Math.min(2,devicePixelRatio||1);if(rc.width!==Math.round(w*k)){rc.width=Math.round(w*k);rc.height=Math.round(h*k)}
-  rx.setTransform(k,0,0,k,0,0);rx.clearRect(0,0,w,h);const L=98,Y=[[24,34],[66,76],[150,34]];rx.font='500 13px "IBM Plex Sans",sans-serif';rx.textBaseline='middle';
-  [['Inputs',LAY.pn[1]],['Kenyon cells',LAY.kc[1]],['Outputs',LAY.mbon[1]]].forEach(([n,c],i)=>{rx.fillStyle='#111416';rx.fillRect(L,Y[i][0],w-L,Y[i][1]);rx.fillStyle=c;rx.fillText(n,0,Y[i][0]+Y[i][1]/2)});
+  rx.setTransform(k,0,0,k,0,0);rx.clearRect(0,0,w,h);const L=104,Y=[[24,24],[52,62],[118,22],[144,34],[182,22]];rx.font='500 13px "IBM Plex Sans",sans-serif';rx.textBaseline='middle';
+  [['Inputs',LAY.pn[1]],['Kenyon cells',LAY.kc[1]],['Outputs',LAY.mbon[1]],['Next',LAY.next[1]],['Commands',LAY.dn[1]]].forEach(([n,c],i)=>{rx.fillStyle='#111416';rx.fillRect(L,Y[i][0],w-L,Y[i][1]);rx.fillStyle=c;rx.fillText(n,0,Y[i][0]+Y[i][1]/2)});
   const X=c=>w-(clock-c)/SPAN*(w-L);
   let end=-99;for(const [c,n] of marksL){const x=X(c);if(x<L)continue;rx.fillStyle='#ffffff55';rx.fillRect(x,18,1,h-18);if(x>end){rx.fillStyle='#fff';rx.fillText(n,x+3,10);end=x+rx.measureText(n).width+10}}
   for(const [c,g,y,col] of spikes){const x=X(c);if(x<L)continue;const age=clock-c;rx.fillStyle=age<.12?'#fff':col;rx.fillRect(x-1,Y[g][0]+y*(Y[g][1]-2),age<.12?4:2.2,2.2)}
   if(t-numT>200){numT=t;$('num').textContent=count10.length?`${new Set(spikes.filter(e=>e[1]===1&&e[0]>clock-.6).map(e=>e[2])).size} of ${WIRING.kc.length.toLocaleString('en')} Kenyon cells just fired`:'Quiet'}}
 let slow=false;$('slow').onclick=e=>{slow=!slow;e.target.setAttribute('aria-pressed',slow)};
 let netCells=[];
-function drawNet(t){if(!nets.kc)return;const w=$('net').clientWidth,h=$('net').clientHeight,c=new THREE.Color();
+function drawNet(t){if(!nets.kc)return;const T=tint.value.set(FLY[shownFly()-1].c);{const m=Math.min(T.r,T.g,T.b)*.7;T.r-=m;T.g-=m;T.b-=m;const z=1/Math.max(T.r,T.g,T.b);T.multiplyScalar(z);halo.material.color.set(FLY[shownFly()-1].c).convertSRGBToLinear()}const w=$('net').clientWidth,h=$('net').clientHeight,c=new THREE.Color();
   for(const n of Object.values(nets)){const u=n.mat.uniforms;u.front.value=clock;u.px.value.set(w,h);if(n.dirty){n.tex.needsUpdate=true;n.dirty=false;n.hot=clock}
-    if(n.som.instanceColor&&(!n.init||clock-(n.hot||-9)<2)){n.own.forEach((o,i)=>{const a=Math.exp(-Math.max(0,clock-n.px[o*4+3])*3.5),[P,R]=n.pos[i],z=Math.min(R,.0125)*(1+a*.5);c.setRGB(.1+a*.95,.11+a*a*.75,.12+a*a*a*.45);n.som.setColorAt(i,c);n.som.setMatrixAt(i,mat4.compose(P,quat.identity(),new V(z,z,z)))});n.som.instanceMatrix.needsUpdate=true;n.som.instanceColor.needsUpdate=true;n.init=1}}
+    if(n.som.instanceColor&&(!n.init||clock-(n.hot||-9)<2)){n.own.forEach((o,i)=>{const a=Math.exp(-Math.max(0,clock-n.px[o*4+3])*3.5),[P,R]=n.pos[i],z=Math.min(R,.009)*(1+a*.5);c.setRGB(.1+a*(T.r*.8+.3),.11+a*(T.g*.8+.3*a),.12+a*(T.b*.8+.3*a));n.som.setColorAt(i,c);n.som.setMatrixAt(i,mat4.compose(P,quat.identity(),new V(z,z,z)))});n.som.instanceMatrix.needsUpdate=true;n.som.instanceColor.needsUpdate=true;n.init=1}}
   no.update();ng.render(ns3,nc)}
 {let dx,dy;const c=$('brain');c.addEventListener('pointerdown',e=>{dx=e.clientX;dy=e.clientY});c.addEventListener('pointerup',e=>{if(!nets.kc||Math.hypot(e.clientX-dx,e.clientY-dy)>5)return;
   const r=c.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,m=new THREE.Matrix4().multiplyMatrices(nc.projectionMatrix,nc.matrixWorldInverse).elements;let best=1e9,hit=null;
   for(const [name,n] of Object.entries(nets)){if(!n.mesh.visible)continue;const A=n.A;for(let i=0,j=0;j<A.length;i++,j+=3){const x=A[j],y=A[j+1],z=A[j+2],q=m[3]*x+m[7]*y+m[11]*z+m[15];if(q<=0)continue;const u=((m[0]*x+m[4]*y+m[8]*z+m[12])/q+1)/2*r.width-X,v=(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/q)/2*r.height-Y,g=n.I[i*4],s=u*u+v*v-(clock-n.px[g*4+3]<.8?60:0);if(s<best){best=s;hit=[name,g]}}}
   if(!hit||best>150){$('who').textContent='No neuron there. Try closer to a branch.';return}const [k,g]=hit;
-  $('who').textContent=k==='kc'?`Kenyon cell ${WIRING.kcType[g]}, body ID ${WIRING.kc[g]}`:k==='mbon'?`Output neuron ${WIRING.mbonType[g]}, body ID ${WIRING.mbon[g]}`:k==='pn'?`Input neuron ${WIRING.pn[netCells[g]].type}`:k==='apl'?'APL, the neuron that keeps most Kenyon cells quiet':'Dopamine neuron, which teaches in a real fly. Not used during play.'})}
+  $('who').textContent=k==='kc'?`Kenyon cell ${WIRING.kcType[g]}, body ID ${WIRING.kc[g]}`:k==='mbon'?`Output neuron ${WIRING.mbonType[g]}, body ID ${WIRING.mbon[g]}`:k==='pn'?`Input neuron ${WIRING.pn[netCells[g]].type}`:k==='next'?`Next neuron ${WIRING.nextType[g]}, body ID ${WIRING.next[g]}`:k==='dn'?`Descending neuron ${WIRING.dnType[g]}, body ID ${WIRING.dn[g]}`:k==='bg'?'Another neuron, shown for shape only. It never lights up here.':k==='apl'?'APL, the neuron that keeps most Kenyon cells quiet':'Dopamine neuron, which teaches in a real fly. Not used during play.'})}
 // ---------- motion ----------
 function step(f,t){
   if(!f.m){f.h=Math.max(0,f.h-.06);return}
@@ -279,7 +286,7 @@ function hum(on){if(!ac)return;vol.gain.setTargetAtTime(on&&$('buzz').getAttribu
 $('buzz').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);try{if(!ac){ac=new AudioContext();const o=ac.createOscillator(),l=ac.createBiquadFilter();vol=ac.createGain();vol.gain.value=0;o.type='sawtooth';o.frequency.value=205;l.type='lowpass';l.frequency.value=900;o.connect(l).connect(vol).connect(ac.destination);o.start()}ac.resume()}catch(x){}if(!on)hum(false)};
 
 // ---------- move bars ----------
-const pit=i=>`Pit ${i%(E.K+1)+1}`,drawBrain=(o,label,p,ms)=>{if(!p||focus&&focus!==p)return;glow(o&&o.on,o&&o.on.length?B.drive(o.nb,p,o.res.nextPlayer):null,ms,label)};
+const pit=i=>`Pit ${i%(E.K+1)+1}`,drawBrain=(o,label,p,ms)=>{if(!p||focus&&focus!==p)return;glow(o&&o.on,o&&o.on.length?brains[p-1].drive(o.nb,p,o.res.nextPlayer):null,ms,label)};
 // between decisions the fly on screen keeps reacting to the board as each seed lands
 const watch=(p,label)=>react(label,!label);
 function showOpts(o,upto,best){const lo=Math.min(...o.map(x=>x.score)),hi=Math.max(...o.map(x=>x.score));
@@ -295,7 +302,7 @@ function panel(){
 function marks(){for(let p=1;p<=E.N;p++){$('v'+p).textContent=shown[E.ownStoreIdx(p)];$('s'+p).classList.toggle('on',p===turn&&!over)}$('undo').disabled=!past.some(h=>isYou(h.turn))}
 function build(){
   E=makeConfig({numPlayers:cfg.n,pitsPerPlayer:6,stonesPerPit:4,captureParity:'even',terminationMode:'klasik',grantExtraTurn:cfg.extra});
-  B=makeBrain(E,1000+cfg.n,WIRING);const w=WEIGHTS[cfg.n+(cfg.extra?'x':'')],s=atob(w.w);for(let i=0;i<s.length;i++)B.w[i]=(s.charCodeAt(i)<<24>>24)*w.scale;
+  brains=WEIGHTS[cfg.n+(cfg.extra?'x':'')].map((w,f)=>{const B=makeBrain(E,1000+cfg.n+100*f,WIRING),s=atob(w.w);for(let i=0;i<s.length;i++)B.w[i]=(s.charCodeAt(i)<<24>>24)*w.scale;return B});
   flies=[];for(let p=1;p<=E.N;p++)flies.push({p,...home(p),h:0,load:0,m:null});backdrop()}
 const home=p=>{const q=perch(p);return{x:q.x,y:q.y,a:q.a}};
 function start(s){
@@ -314,10 +321,10 @@ async function loop(id){
     if(kind==='you'){say(`Your turn, ${FLY[p-1].n}. Pick a pit.`);title();drawBrain();$('opts').innerHTML='<p>The flies are waiting.</p>';mv=await pick(p,id)}
     else{
       say(`${name(p)} is thinking.`);title();
-      const o=B.think(board,p,kind,'parity');let c=kind==='random'?o[Math.floor(Math.random()*o.length)]:B.best(o,Math.random);
+      const B=brains[p-1],o=B.think(board,p,kind,'parity');let c=kind==='random'?o[Math.floor(Math.random()*o.length)]:B.best(o,Math.random);
       if(kind==='random'){drawBrain();$('opts').innerHTML='';await live(id,wait(500))}
-      else for(let i=0;i<o.length;i++){hot=o[i].move;drawBrain(o[i],o[i].on.length?pit(o[i].move)+'?':'',p,1100/cfg.speed);showOpts(o,i);await live(id,wait(kind==='trained'?1250:200))}
-      if(kind!=='random'){drawBrain(c,c.on.length?pit(c.move)+'!':'',p,1200/cfg.speed);showOpts(o,99,c)}hot=c.move;await live(id,wait(kind==='trained'?1250:300));mv=c.move}
+      else for(let i=0;i<o.length;i++){hot=o[i].move;drawBrain(o[i],o[i].on.length?pit(o[i].move)+'?':'',p,1100/cfg.speed);showOpts(o,i);await live(id,wait(kind==='trained'?1600:200))}
+      if(kind!=='random'){drawBrain(c,c.on.length?pit(c.move)+'!':'',p,1200/cfg.speed);showOpts(o,99,c)}hot=c.move;await live(id,wait(kind==='trained'?1600:300));mv=c.move}
     past.push({board:board.slice(),turn:p});if(past.length>200)past.shift();
     const nb=board.slice(),res=E.applyMove(nb,p,mv,'parity'),path=sowPath(board,p,mv);
     say(`${name(p)} ${isYou(p)?'pick':'picks'} pit ${mv%(E.K+1)+1}.`);hot=null;hum(true);
@@ -354,8 +361,8 @@ function size(){for(const [el,re,ca] of [['stage',gl,cam],['net',ng,nc]]){const 
 const ro=new ResizeObserver(size);ro.observe($('stage'));ro.observe($('net'));io.observe($('stage'));io.observe($('net'));io.observe($('live'));
 if(document.fonts&&document.fonts.load)document.fonts.load('600 54px "IBM Plex Sans"').then(()=>{for(const k in digits)delete digits[k]}).catch(()=>{});
 {const s=document.createElement('script');s.src='brain-data.js';s.onload=()=>{netCells=BRAINDATA.cells.pn;loadNet(BRAINDATA)};s.onerror=()=>{$('who').textContent='The neuron file did not load. The game still works.'};document.body.append(s)}
-$('bars').innerHTML=[2,3,4,5].map(n=>{const w=WEIGHTS[n];return`<div class="bar"><span>${n} players</span><div><i style="width:${w.trained_vs_greedy.win}%"></i><u style="left:${w.chance}%"></u></div><span>${Math.round(w.trained_vs_greedy.win)}%</span></div>`}).join('');
-$('barnote').textContent=`Each figure comes from ${WEIGHTS[2].evalGames.toLocaleString('en')} test games without extra turns, with everyone making a random move 2% of the time. A control brain with the same cells but shuffled inputs did about as well (${[2,3,4,5].map(n=>Math.round(WEIGHTS[n].shuffled)+'%').join(', ')}), so the real layout gives no clear advantage at mancala.`;
+$('bars').innerHTML=[2,3,4,5].map(n=>{const w=WEIGHTS[n],a=w.reduce((s,f)=>s+f.trained_vs_greedy.win,0)/n;return`<div class="bar"><span>${n} players</span><div><i style="width:${a}%"></i><u style="left:${w[0].chance}%"></u></div><span>${Math.round(a)}%</span></div>`}).join('');
+$('barnote').textContent=`Each figure is the average of the flies at the table, with ${WEIGHTS[2][0].evalGames.toLocaleString('en')} test games each and no extra turns, with everyone making a random move 2% of the time. A control brain with the same cells but shuffled inputs did about as well (${[2,3,4,5].map(n=>Math.round(WEIGHTS[n].shuffled)+'%').join(', ')}), so the real layout gives no clear advantage at mancala.`;
 const ok=c=>c&&[2,3,4,5].includes(c.n)&&Array.isArray(c.kinds)&&c.kinds.length===5&&c.kinds.every(k=>KINDS[k])&&c.speed>=1&&c.speed<=8;
 try{const c=JSON.parse(localStorage.getItem('flymancala3'));if(ok(c))cfg={...cfg,...c,extra:!!c.extra}}catch(x){}
 const h=window.claude&&window.claude.hot;

@@ -1,17 +1,21 @@
 # Fly mancala
 
-3D drosophilid species play mancala (Mangala rules) with 2 to 5 players, next to a 3D view of real fruit fly neurons that light up as they choose. Open `index.html` in a browser (needs internet for three.js and fonts; keep `wiring.js` and `brain-data.js` beside it).
+3D drosophilid species play mancala (Mangala rules) with 2 to 5 players, next to a whole fruit fly brain whose neurons light up as they choose. Open `index.html` in a browser (it needs internet for three.js and fonts; keep `wiring.js` and `brain-data.js` beside it). Click a fly to see its own network: all flies use the same scanned neurons, but each has its own links from board senses to inputs and its own training.
 
 - `rules.js`: the game rules
 - `brain.js`: Kenyon cell network using the real input wiring; only the readout learns
-- `train/train.js`: self-play TD training and test matches: `node train/train.js <players> <extraTurn 0|1> <seconds> [shuffle]`
-- `connectome/wiring.py`, `connectome/geometry.py`: turn the hemibrain downloads into `wiring.json` and `brain-data.js`
-- `template.html` + `build.js`: the page; run `node build.js` after changing anything
-- `connectome/hull.py`: adds the outline of all scanned regions
+- `train/train.js`: self-play TD training and test matches: `node train/train.js <players> <extraTurn 0|1> <seconds> [fly 1-5 | shuffle]`
+- `connectome/wiring.py`: Male CNS tables to `wiring.json` and `cells.json`
+- `connectome/geometry.py`: skeletons and region outlines to `brain-data.js`
 - `connectome/check.py`: compares the drawn neurons with the originals
+- `template.html` + `build.js`: the page; run `node build.js` after changing anything
 
-Play it by opening the page, then click a fly to see its network.
+## What is real
 
-Real: neuron shapes (simplified) and input to Kenyon cell synapse counts. Made up: which input type stands for which board sense. The score is one learned sum over Kenyon cells. Spike timing is simulated.
+Real: neuron shapes (simplified) and the synapse counts along the path: inputs, Kenyon cells, output neurons, next neurons, descending neurons.
 
-Neuron data: hemibrain v1.2, Scheffer et al. 2020, Janelia FlyEM and Google, CC BY 4.0. Changes: subset of neurons, simplified shapes.
+Made up: which input type stands for which board sense, and the spike timing. The move comes from one learned sum over the Kenyon cells. Activity after them follows real connections but ignores inhibition and does not affect the move.
+
+## Data
+
+Male CNS v1.0 (https://male-cns.janelia.org), Berg et al. 2026, Cell, doi:10.1016/j.cell.2026.08.015, Janelia FlyEM and partners, CC BY 4.0. Changes: subset of neurons, simplified shapes. The first version of this repository used hemibrain v1.2 (Scheffer et al. 2020, CC BY 4.0).
