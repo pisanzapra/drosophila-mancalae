@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fly mancala</title>
+<meta name="claude:search" content="A 3D mancala (Mangala) game for 2 to 5 players in which fruit flies carry seeds around a banana-slice board. Beside it, a 3D viewer shows more than 2,000 real fruit fly neurons from the hemibrain connectome, which light up as the playing fly weighs each move. Watch flies play or take a seat yourself. Similar to a small Neuroglancer or FlyWire view joined to a board game.">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#17191b;--deep:#212427;--cream:#ece9e2;--ink:#17191b;--leaf:#f2a65a;--line:#3b4045}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--cream);font:400 16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"IBM Plex Serif",Georgia,serif;font-weight:500;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,4vw,40px)}h2{font-size:22px}i.sp{font-family:"IBM Plex Serif",Georgia,serif;font-style:italic;font-weight:500}p{margin:0;max-width:66ch}
+header,#views,#panels,footer>div{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-block:18px 6px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
+#views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding-block:8px 12px}
+.view{position:relative;height:min(72vh,680px);min-height:400px;border-radius:8px;overflow:hidden;background:var(--deep)}
+#net{background:#050607}.view canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
+.cap{position:absolute;left:16px;right:16px;top:12px;pointer-events:none;font-weight:500;font-size:18px;line-height:1.3;text-shadow:0 1px 4px #000}
+#tools{max-width:1240px;margin:0 auto 12px;padding-inline:max(16px,3vw);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}#tools button{font-size:14px;padding:0 12px}
+#now{display:block;font-size:22px;font-weight:600;color:#ffd9a8;min-height:30px}#who{font-size:14px;font-weight:700;color:#f2a65a;display:block}
+#live{max-width:1240px;margin:0 auto 20px;padding-inline:max(16px,3vw)}#live>div{background:#050607;border-radius:8px;padding:12px 16px}
+#live .row{justify-content:space-between}#live b{font-size:18px}#num{font-weight:700;color:#f2a65a;font-variant-numeric:tabular-nums}#raster{display:block;width:100%;height:190px}
+#panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-bottom:36px}
+#pits button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--cream);background:#fff3;cursor:pointer;padding:0;min-height:0;width:40px;height:40px}
+#pits button:hover{background:#fff8}
+.box{background:var(--deep);border-radius:8px;padding:16px;display:grid;gap:10px}
+.seat{display:grid;grid-template-columns:16px minmax(0,1fr) auto 34px;gap:4px 10px;align-items:center;padding:4px 8px;border-radius:12px}
+.seat.on{background:#34393e}.seat select{grid-column:2}.seat .eye{grid-column:3/5}.seat>i:first-child{width:16px;height:16px;border-radius:50%;border:2px solid var(--cream)}
+.seat b:last-child{font:600 22px "IBM Plex Sans",sans-serif;text-align:right}
+button,select{font:500 16px "IBM Plex Sans",sans-serif;min-height:44px;border-radius:6px;border:1px solid var(--line);padding:0 14px;background:#2b2f33;color:var(--cream);cursor:pointer}
+select{width:100%;padding:0 8px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.row label{display:flex;gap:8px;align-items:center;min-height:44px}input{accent-color:var(--leaf)}input[type=checkbox]{width:22px;height:22px}
+[aria-pressed=true]{background:var(--cream);color:var(--ink)}#new{background:var(--leaf);color:var(--ink)}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.opt{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px;line-height:20px}
+.opt div{height:12px;border-radius:6px;background:#0003;overflow:hidden}.opt div i{display:block;height:100%;background:var(--cream)}.opt.best div i{background:var(--leaf)}.opt span:last-child{text-align:right}
+#opts{min-height:120px;display:grid;align-content:start}
+footer{background:#ece9e2;color:#1d2022;padding-block:36px}
+footer>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}footer a{color:inherit}footer section{display:grid;gap:12px;align-content:start}
+.bar{display:grid;grid-template-columns:86px minmax(0,1fr) 44px;gap:10px;align-items:center;font-weight:700}
+.bar div{position:relative;height:24px;background:#d2cec4;border-radius:2px}.bar div i{display:block;height:100%;background:#a34a12;border-radius:2px}.bar div u{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff;border:1px solid #1d2022}.bar{margin-bottom:6px}
+@media(max-width:980px){#panels{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){#views,footer>div{grid-template-columns:minmax(0,1fr)}.view{height:460px}}
+</style></head><body>
+<header><h1>Fly mancala</h1><p>Drosophilid flies at a banana slice, thinking with real fly brain wiring.</p></header>
+<main>
+<div id="views">
+<div class="view" id="stage"><canvas id="c" role="img" aria-label="3D banana slice mancala board with flies"></canvas><div id="pits"></div><div class="cap" id="say" aria-live="polite"></div></div>
+<div class="view" id="net"><canvas id="brain" role="img" aria-label="3D view of real fruit fly neurons; the ones firing for the current move glow"></canvas><div class="cap"><span id="bt">Mushroom body</span><span id="now"></span><span id="who">Loading 15 MB of real neurons…</span></div></div>
+</div>
+<div id="tools"><div class="row" id="views3" role="group" aria-label="Brain view"><button data-v="follow" aria-pressed="true">Follow the player</button><button data-v="angled">Angled</button><button data-v="front">Front</button><button data-v="side">Side</button><button data-v="top">Top</button></div><div class="row" id="layers" role="group" aria-label="Neurons shown"></div></div>
+<div id="live"><div><div class="row"><b>Spikes, live</b><span id="num"></span><button id="slow" aria-pressed="false">Slow motion</button></div><canvas id="raster" role="img" aria-label="Scrolling chart in which every dot is one spike of one neuron"></canvas></div></div>
+<div id="panels">
+<div class="box" style="align-content:start"><h2>At the board</h2><div id="seats"></div></div>
+<div class="box" style="align-content:start"><h2>Weighing the pits</h2><div id="opts"></div></div>
+<div class="box" style="align-content:start"><h2>Game</h2><div class="row" id="count" role="group" aria-label="Number of players"></div>
+<div class="row"><button id="new">New game</button><button id="pause">Pause</button><button id="undo">Undo</button><button id="buzz" aria-pressed="false">Buzz</button></div>
+<div class="row"><label><input type="checkbox" id="extra"> Extra turn when the last seed lands in your own bowl</label></div>
+<div class="row"><label for="speed">Speed</label><input type="range" id="speed" min="1" max="8" step="0.5" value="1"></div></div>
+</div></main>
+<footer><div>
+<section><h2>How to play</h2><p>Pick one of your six pits. One seed stays behind and the rest are dropped one by one, anticlockwise. A single seed moves to the next pit. You pass your own bowl but skip everyone else's.</p><p>If your last seed makes an even number in someone else's pit, you take them all. The game ends when the player to move has no seeds left in their pits. Everyone then keeps what is on their own side.</p></section>
+<section><h2>What you see in the brain</h2><p>These are the traced shapes of real neurons from one female fruit fly, simplified for the web: every line drawn lies within 0.9 micrometres of the original, but the finest twigs are left out. You are looking at the mushroom body of the fly's right side, where flies learn and remember. The scan covers about half of the central brain, so whole-brain pictures with two mirrored halves look different. Click a fly to see its network. Drag to turn, scroll to zoom, and click a neuron to see its type and ID.</p><p>Each input type carries one thing the fly senses on the board. It reaches the 1,927 Kenyon cells through the real synapse counts. About 5% of them fire. Grey neurons are quiet. A neuron turns orange and white when it spikes, then cools back to grey, and each dot in the chart is one spike. Every thought is one wave: inputs, Kenyon cells, outputs. Pause freezes the moment.</p></section>
+<section><h2>What is real and what is not</h2><p>The shapes and the wiring from inputs to Kenyon cells are real. Which input stands for which board sense is made up, because no fly has seen a mancala board. The final score comes from one learned sum over the Kenyon cells, trained by self-play, not from the drawn output cells. That network decides which Kenyon cells fire. The exact spike times are simulated and slowed down, not recorded from a fly.</p><p>Data: hemibrain v1.2, Scheffer et al. 2020, Janelia FlyEM and Google, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.</p></section>
+<section><h2>Does the training help?</h2><p>Share of games won by one trained fly against greedy flies, which only grab the most seeds now. The white marker shows pure luck.</p><div id="bars"></div><p id="barnote"></p></section>
+<section><h2>Who can sit down</h2><p><b>You</b> choose a pit by clicking it. <b>Trained fly</b> weighs seeds now against what it expects later. <b>Greedy fly</b> only looks at seeds now. <b>Newborn fly</b> picks at random.</p><p>All five species belong to the family Drosophilidae: <i class="sp">Drosophila melanogaster</i>, <i class="sp">D. suzukii</i> (spotted wings), <i class="sp">D. virilis</i>, <i class="sp">Zaprionus indianus</i> (white stripes) and <i class="sp">D. hydei</i>. The neurons on screen are always from <i class="sp">D. melanogaster</i>. Trained flies share the same network, but each sees the board from its own seat, so different cells fire.</p></section>
+</div></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script src="wiring.js"></script>
+<script>
+const makeConfig=(()=>{const module={exports:{}};
+/*ENGINE*/
+return module.exports.makeConfig})();
+</script><script>
+/*BRAIN*/
+</script><script>
+const WEIGHTS=/*WEIGHTS*/;
+</script><script>
+{
+const $=i=>document.getElementById(i),TAU=Math.PI*2;
+const FLY=[
+ {n:'D. melanogaster',c:'#d8703f',body:'#b98246',band:'#4a2a14',eye:'#a3160f',size:1},
+ {n:'D. suzukii',c:'#d9b13b',body:'#b0702c',band:'#3b2110',eye:'#b01c14',size:1.04,spot:1},
+ {n:'D. virilis',c:'#5d8fc2',body:'#5b4a3c',band:'#241a13',eye:'#7d0f12',size:1.16},
+ {n:'Z. indianus',c:'#e4e1d8',body:'#a4521f',band:'#6b3112',eye:'#8c1712',size:1.02,stripes:1},
+ {n:'D. hydei',c:'#7fa46a',body:'#6e5138',band:'#1f140c',eye:'#5e0d0f',size:1.12,mottle:1}];
+const KINDS={you:'You',trained:'Trained fly',greedy:'Greedy fly',random:'Newborn fly'};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let cfg={n:4,extra:false,kinds:['trained','trained','trained','trained','trained'],speed:1};
+let E,B,board,shown,turn,past,run=0,paused=false,flies=[],hot=null,over=false,choose=null,loose=[];
+const cv=$('c'),V=THREE.Vector3;
+
+// ---------- layout (unit square, anticlockwise like the sowing) ----------
+function place(idx){
+  const p=E.playerOfIdx(idx),l=idx-E.pitStart(p),slot=TAU/(E.N*(E.K+.9)),st=l===E.K;
+  const a=Math.PI/2-(p-1)*TAU/E.N-(l-(E.K-1)/2)*slot,r=st?.437:.335;
+  return{x:.5+r*Math.cos(a),y:.5+r*Math.sin(a),a,r:st?.046:Math.min(.05,.335*slot*.46)};
+}
+function perch(p){const a=Math.PI/2-(p-1)*TAU/E.N;return{x:.5+.185*Math.cos(a),y:.5+.185*Math.sin(a),a}}
+
+// ---------- 3D board ----------
+const lin=c=>new THREE.Color(c).convertSRGBToLinear(),M=(c,o)=>new THREE.MeshStandardMaterial({color:lin(c),roughness:.6,...o}),U=10;
+const gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;gl.outputEncoding=THREE.sRGBEncoding;
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,100);cam.position.set(0,11.6,10);
+const orb=new THREE.OrbitControls(cam,cv);orb.enableDamping=true;orb.maxPolarAngle=1.45;orb.minDistance=5;orb.maxDistance=26;orb.enablePan=false;orb.target.set(0,0,.2);
+sc.add(new THREE.HemisphereLight('#eef2f6','#4a4640',.7));const sun=new THREE.DirectionalLight('#fff4e4',1.15);sun.position.set(-5,11,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-6.5,right:6.5,top:6.5,bottom:-6.5});sun.shadow.bias=-.0015;sc.add(sun);
+const add=(p,geo,mat,x=0,y=0,z=0,sx=1,sy=sx,sz=sx)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;p.add(m);return m};
+const ball=new THREE.SphereGeometry(1,28,20);
+function paint(size,f){const c=document.createElement('canvas');c.width=c.height=size;const q=c.getContext('2d');q.scale(size,size);f(q);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
+gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=.82;
+const five=(geo,ax)=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=ax==='y'?p.getY(i):p.getZ(i),f=1+.02*Math.cos(5*Math.atan2(ax==='y'?-z:z,x));p.setX(i,x*f);ax==='y'?p.setY(i,z*f):p.setZ(i,z*f)}geo.computeVertexNormals();return geo};
+{const top=paint(1024,q=>{const f=q.createRadialGradient(.5,.5,.02,.5,.5,.5);f.addColorStop(0,'#d9c07a');f.addColorStop(.3,'#e6d08e');f.addColorStop(.8,'#ecdca6');f.addColorStop(1,'#dcc26a');q.fillStyle=f;q.fillRect(0,0,1,1);
+  let z=3;const R=()=>(z=z*16807%2147483647)/2147483647;
+  for(let i=0;i<420;i++){const a=R()*TAU,b=.17+R()*.2,l=.03+R()*.09;q.strokeStyle=R()<.5?'#c9b06a26':'#fffbe640';q.lineWidth=.0012+R()*.002;q.beginPath();q.moveTo(.5+b*Math.cos(a),.5+b*Math.sin(a));q.lineTo(.5+(b+l)*Math.cos(a),.5+(b+l)*Math.sin(a));q.stroke()}
+  for(let k=0;k<3;k++){const a=k*TAU/3+.4;q.strokeStyle='#b99a5a80';q.lineWidth=.006;q.beginPath();q.moveTo(.5,.5);q.quadraticCurveTo(.5+.06*Math.cos(a+.2),.5+.06*Math.sin(a+.2),.5+.13*Math.cos(a),.5+.13*Math.sin(a));q.stroke();
+    for(const m of[-1,1])for(let j=0;j<4;j++){const d=.035+j*.024,b=a+m*(.26-.03*j);q.fillStyle='#c4a66a66';q.beginPath();q.ellipse(.5+d*Math.cos(b),.5+d*Math.sin(b),.015,.008,b,0,TAU);q.fill();q.fillStyle='#4a3520';q.beginPath();q.ellipse(.5+d*Math.cos(b),.5+d*Math.sin(b),.0065,.0038,b,0,TAU);q.fill()}}
+  q.strokeStyle='#d5bd7466';q.lineWidth=.004;q.beginPath();q.arc(.5,.5,.165,0,TAU);q.stroke()});
+const flesh=add(sc,five(new THREE.CircleGeometry(3.93,120),'y'),new THREE.MeshStandardMaterial({map:top,roughness:.42}));flesh.rotation.x=-Math.PI/2;flesh.receiveShadow=true;flesh.castShadow=false;
+const ring=(pts,m)=>{const o=add(sc,five(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),120),'z'),m);o.receiveShadow=true;return o};
+ring([[3.92,.002],[4.02,.012],[4.06,-.01]],M('#efe3b4',{side:THREE.DoubleSide}));ring([[4.05,0],[4.12,.012],[4.17,-.06],[4.19,-.5],[4.16,-.9]],M('#d9a920',{roughness:.5,side:THREE.DoubleSide}));
+const grid=paint(1024,q=>{q.fillStyle='#4b5055';q.fillRect(0,0,1,1);q.fillStyle='#454a4f';for(let i=0;i<2;i++)q.fillRect(i*.5,i*.5,.5,.5);q.strokeStyle='#5c6268';q.lineWidth=.004;q.strokeRect(0,0,1,1)});grid.wrapS=grid.wrapT=THREE.RepeatWrapping;grid.repeat.set(22,22);
+const floor=add(sc,new THREE.PlaneGeometry(90,90),new THREE.MeshStandardMaterial({map:grid,roughness:.9}),0,-.9,0);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;floor.castShadow=false;sc.background=lin('#212427');sc.fog=new THREE.Fog(lin('#212427'),17,42)}
+const bowl=new THREE.LatheGeometry([[0,.03],[.55,.05],[.85,.16],[.96,.3],[1.04,.31],[1.02,.2],[.7,-.02]].map(p=>new THREE.Vector2(...p)),40),lip=new THREE.TorusGeometry(1,.04,10,48);lip.rotateX(Math.PI/2);
+const seeds=new THREE.InstancedMesh(ball,M('#1b100d',{roughness:.22}),150);seeds.castShadow=true;seeds.frustumCulled=false;sc.add(seeds);
+const mat4=new THREE.Matrix4(),quat=new THREE.Quaternion(),eul=new THREE.Euler();let ns=0;
+const seed=(x,y,z,a,k=1)=>{if(ns>=150)return;quat.setFromEuler(eul.set(.2*Math.sin(a*3),a,.2*Math.cos(a*5)));seeds.setMatrixAt(ns++,mat4.compose(new V(x,y,z),quat,new V(.115*k,.05*k,.07*k)))};
+const at=c=>new V((c.x-.5)*U,0,(c.y-.5)*U);
+function pile(x,y,z,R,n){const per=R>.42?16:9;for(let i=0;i<n;i++){const l=Math.floor(i/per),j=i%per,d=R*.66*Math.sqrt((j+.35)/per)*(1-l*.12),a=j*2.39996+l+x*3;seed(x+d*Math.cos(a),y+.1+l*.085+d*d*.35,z+d*Math.sin(a),a*1.7)}}
+const digits={};function digit(n){return digits[n]||(digits[n]=new THREE.SpriteMaterial({depthTest:false,transparent:true,map:paint(96,q=>{q.scale(1/96,1/96);q.font='600 54px "IBM Plex Sans",sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineWidth=10;q.lineJoin='round';q.strokeStyle='#17191b';q.strokeText(n,48,50);q.fillStyle='#fff';q.fillText(n,48,50)})}))}
+// ---------- 3D flies ----------
+const stripe=f=>paint(256,q=>{q.fillStyle=f.body;q.fillRect(0,0,1,1);q.fillStyle=f.band;for(let i=0;i<4;i++)q.fillRect(0,.32+i*.125,1,.045);q.fillRect(0,0,1,.24);
+  let z=11;const R=()=>(z=z*16807%2147483647)/2147483647;for(let i=0;i<(f.mottle?500:160);i++){q.fillStyle=f.mottle?'#1a100a66':'#2a180c30';q.fillRect(R(),R(),.006+R()*.014,.006+R()*.012)}});
+const facet=c=>paint(128,q=>{q.fillStyle=c;q.fillRect(0,0,1,1);q.fillStyle='#0003';for(let i=0;i<26;i++)for(let j=0;j<26;j++){q.beginPath();q.arc((i+(j%2)/2)/26,j/26,.011,0,TAU);q.fill()}});
+const wingShape=new THREE.Shape();wingShape.moveTo(0,0);wingShape.bezierCurveTo(.3,.34,1.2,.5,1.5,.12);wingShape.bezierCurveTo(1.55,-.2,.7,-.3,0,0);const wingGeo=new THREE.ShapeGeometry(wingShape,20);wingGeo.rotateX(-Math.PI/2);
+const vein=new THREE.BufferGeometry().setFromPoints([[0,0],[1.45,.1],[0,0],[1.2,.3],[0,0],[1.2,-.12],[.75,.2],[.8,-.1],[1.05,.22],[1.1,-.08]].map(p=>new V(p[0],.004,-p[1])));
+function rod(p,a,b,r,m){const A=new V(...a),B=new V(...b),l=A.distanceTo(B),o=add(p,new THREE.CylinderGeometry(r*.7,r,l,6),m);o.position.copy(A).lerp(B,.5);o.quaternion.setFromUnitVectors(new V(0,1,0),B.clone().sub(A).normalize());return o}
+function model(p){const F=FLY[p-1];
+  const o=new THREE.Group(),body=new THREE.Group();o.add(body);const tan=M(F.body,{roughness:.55}),dark=M('#1d120a');
+  const ab=add(body,ball,new THREE.MeshStandardMaterial({map:stripe(F),roughness:.4}),-.5,.37,0,.35,.5,.37);ab.rotation.z=Math.PI/2+.12;
+  add(body,ball,tan,.12,.45,0,.4,.36,.35);add(body,ball,tan,-.2,.52,0,.15,.12,.18);add(body,ball,tan,.58,.42,0,.2,.25,.27);
+  const eye=new THREE.MeshStandardMaterial({map:facet(F.eye),roughness:.3});
+  for(const m of[-1,1]){const e=add(body,ball,eye,.62,.48,m*.2,.2,.26,.16);e.rotation.y=-m*.35;rod(body,[.74,.5,m*.05],[.88,.54,m*.09],.03,tan);rod(body,[.88,.54,m*.09],[1,.68,m*.2],.012,dark)}
+  rod(body,[.66,.25,0],[.72,.06,0],.05,tan);
+  for(let i=0;i<14;i++){const a=i*2.4,x=.12+.28*Math.cos(a)*Math.sqrt(i/14),z=.26*Math.sin(a)*Math.sqrt(i/14);rod(body,[x,.76-z*z*1.6,z],[x-.1,.92-z*z*1.6,z*1.25],.009,dark)}
+  if(F.stripes)for(const m of[-1,1]){const w=M('#f1eee4'),k=M('#120c08');for(const [c,z,y] of [[w,.12,.795],[k,.15,.785],[k,.09,.8]])add(body,ball,c,.1,y-.02,m*z,.34,.014,.012)}
+  for(const m of[-1,1]){rod(body,[-.12,.52,m*.27],[-.2,.5,m*.42],.012,tan);add(body,ball,M('#d9c9a0'),-.21,.5,m*.44,.035)}
+  const legs=[];for(const m of[-1,1])for(let i=0;i<3;i++){const l=new THREE.Group(),x=.3-i*.2,dx=.34-i*.36;l.position.set(x,.26,m*.2);rod(l,[0,0,0],[dx*.5,.16,m*.34],.036,tan);rod(l,[dx*.5,.16,m*.34],[dx,-.22,m*.58],.025,dark);rod(l,[dx,-.22,m*.58],[dx*1.3,-.25,m*.74],.016,dark);body.add(l);legs.push(l)}
+  const wings=[];for(const m of[-1,1]){const w=new THREE.Group();w.position.set(.08,.7,m*.17);const in_=new THREE.Group();in_.scale.z=-m;const wm=new THREE.Mesh(wingGeo,new THREE.MeshStandardMaterial({color:'#eaf6ff',transparent:true,opacity:.3,side:THREE.DoubleSide,roughness:.15,metalness:.25,depthWrite:false}));if(F.spot){const d=new THREE.Mesh(new THREE.CircleGeometry(.12,24),new THREE.MeshBasicMaterial({color:'#17100a',transparent:true,opacity:.75,side:THREE.DoubleSide,depthWrite:false}));d.rotation.x=-Math.PI/2;d.position.set(1.18,.006,-.24);in_.add(d)}in_.add(wm,new THREE.LineSegments(vein,new THREE.LineBasicMaterial({color:'#5b4630',transparent:true,opacity:.7})));w.add(in_);w.m=m;body.add(w);wings.push(w)}
+  o.scale.setScalar((E.N>4?.62:.72)*F.size);return{o,body,legs,wings}}
+function poseFly(f,t){const m=f.mod,air=f.h>.02;m.o.position.set((f.x-.5)*U,.02+f.h*2.6,(f.y-.5)*U);m.o.rotation.y=-f.a;m.body.rotation.z=air?-.12:0;
+  for(const w of m.wings){if(air){w.rotation.set(w.m*(still?.2:Math.sin(t/9+f.p)*1.05),w.m*-(Math.PI/2+.1),0,'YXZ')}else w.rotation.set(w.m*.06,w.m*-(Math.PI-.28),0,'YXZ')}
+  m.legs.forEach((l,i)=>{l.rotation.x=air?(i<3?-1:1)*.45:0;l.rotation.z=!air&&!still&&i%3===0?Math.max(0,Math.sin(t/110+i+f.p*2))*.18:0});
+  if(f.load)for(let i=0;i<f.load;i++){const a=i*2.4,d=.11*Math.sqrt(i);seed(m.o.position.x+d*Math.cos(a),m.o.position.y-.02-(i%4)*.07,m.o.position.z+d*Math.sin(a),a)}}
+let set=null,rings=[],tags=[];
+function backdrop(){
+  if(set)sc.remove(set);set=new THREE.Group();sc.add(set);rings=[];tags=[];
+  for(let i=0;i<E.TOTAL_POS;i++){const c=place(i),q=at(c),st=E.isStore(i),R=c.r*U*(st?1.12:.97),y=st?-.12:.0;
+    const b=add(set,bowl,M(st?'#d9d9d6':'#d8cfb2',{side:THREE.DoubleSide,roughness:.4}),q.x,y,q.z,R);b.receiveShadow=true;
+    const l=add(set,lip,M(FLY[E.playerOfIdx(i)-1].c,{roughness:.3}),q.x,y+.31*R,q.z,R*1.02);rings.push(l);
+    if(st)add(set,new THREE.CylinderGeometry(R*.55,R*.6,.8,32),M('#2c3034',{roughness:.4,metalness:.5}),q.x,-.52,q.z).castShadow=false;
+    const s=new THREE.Sprite(digit(0)),k=st?.95:Math.max(.42,R*1.1);s.scale.set(k,k,1);const e=st?.1:-(c.r+.026);s.position.set((c.x-.5+e*Math.cos(c.a)*(st?.35:1))*U,st?.95:.16,(c.y-.5+e*Math.sin(c.a)*(st?.35:1))*U);s.renderOrder=5;set.add(s);tags.push(s)}
+  for(const f of flies){f.mod=model(f.p);set.add(f.mod.o)}
+}
+const tmp=new V();
+// slow device: draw both views at a lower resolution, in two steps
+let quality=1,ft=0,fn=0,fl=0;
+function adapt(t){const d=t-fl;fl=t;if(d>1000||document.hidden)return;ft+=d;if(++fn<25)return;const a=ft/fn;ft=fn=0;if(a>50&&quality>.5){quality=quality>.7?.7:.5;size()}}
+function draw(t){adapt(t);
+  requestAnimationFrame(draw);if(!E||!set)return;for(const f of flies)step(f,t);
+  if(seen.stage){ns=0;
+  for(let i=0;i<E.TOTAL_POS;i++){const c=place(i),q=at(c),st=E.isStore(i);pile(q.x,st?-.1:0,q.z,c.r*U,shown[i]);tags[i].material=digit(shown[i]);rings[i].material.emissive.set(i===hot?'#ffffff':'#000000');rings[i].material.emissiveIntensity=.7}
+  for(const o of loose){const k=Math.min(1,(t-o.t)/o.d);if(k<0){seed((o.a.x-.5)*U,.12,(o.a.y-.5)*U,k);continue}const e=k*k*(3-2*k);seed((o.a.x+(o.b.x-o.a.x)*e-.5)*U,.12+Math.sin(k*Math.PI)*1.4,(o.a.y+(o.b.y-o.a.y)*e-.5)*U,k*6)}
+  for(const f of flies)poseFly(f,t);{const f=flies[shownFly()-1];halo.visible=!!focus&&!!f;if(f)halo.position.set((f.x-.5)*U,.02,(f.y-.5)*U)}seeds.count=ns;seeds.instanceMatrix.needsUpdate=true;orb.update();gl.render(sc,cam);
+  for(const b of $('pits').children){tmp.copy(at(place(+b.dataset.i)));tmp.y=.2;tmp.project(cam);b.style.left=(tmp.x+1)*50+'%';b.style.top=(1-tmp.y)*50+'%'}}
+  brainStep(t);if(seen.net)drawNet(t);if(seen.live)drawRaster(t)}
+const seen={stage:true,net:true,live:true};const io=new IntersectionObserver(l=>l.forEach(e=>{seen[e.target.id]=e.isIntersecting}));
+
+// ---------- 3D brain: real hemibrain neurons ----------
+const ng=new THREE.WebGLRenderer({canvas:$('brain'),antialias:true,alpha:true}),ns3=new THREE.Scene(),nc=new THREE.PerspectiveCamera(36,1,.05,50),no=new THREE.OrbitControls(nc,$('brain'));
+no.enableDamping=true;no.minDistance=.25;no.maxDistance=8;
+const LAY={pn:['Inputs','#d9c26a',1],kc:['Kenyon cells','#8fb7b3',1],mbon:['Outputs','#c48f9f',1],apl:['APL','#8d9cc0',0],dan:['Dopamine','#b8776f',0],roi:['Brain outline','#ffffff',1],all:['Solid anatomy','#ffffff',0]};
+const kcCol=t=>t.startsWith('KCg')?'#7fb5ad':t.startsWith("KCa'")?'#c29a72':'#9a8fc0';
+const nets={};let regions=null,paintOn=0;
+const bytes=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+const VERT=`attribute vec2 corner;attribute vec3 a;attribute vec3 b;attribute vec4 info;uniform sampler2D tex;uniform float count,wide,front,solid,power;uniform vec2 px;varying vec4 col;varying float side;varying float lit;
+void main(){vec4 A=projectionMatrix*modelViewMatrix*vec4(a,1.),B=projectionMatrix*modelViewMatrix*vec4(b,1.);vec4 P=mix(A,B,corner.x);
+vec2 d=(B.xy/B.w-A.xy/A.w)*px;d=length(d)>1e-5?normalize(d):vec2(1.,0.);vec2 n=vec2(-d.y,d.x);
+vec4 c=texture2D(tex,vec2((info.x*65535.+.5)/count,.5));float s=mix(info.z,info.w,corner.x);float age=front-c.a-s*.3;float on=age>0.?min(1.,exp(-age*4.5)*1.25)*power:0.;float head=0.;
+float w=max(info.y*projectionMatrix[1][1]*px.y*.5/P.w*wide,mix(.4,1.35,max(on,solid*.5)));w*=1.+on*.9;
+P.xy+=n*corner.y*w/px*2.*P.w;gl_Position=P;side=corner.y;lit=min(1.,on);vec3 hot=on<.5?mix(vec3(.5,.03,.08),vec3(1.,.36,.04),on*2.):mix(vec3(1.,.36,.04),vec3(1.,.95,.72),on*2.-1.);col=vec4(mix(mix(vec3(.42,.47,.52),c.rgb*.75,solid),hot,smoothstep(.02,.2,on)),1.);}`;
+const FRAG=`precision highp float;varying vec4 col;varying float side;varying float lit;uniform float solid,ghost;void main(){float sh=.45+.55*sqrt(max(0.,1.-side*side));vec3 c=col.rgb*sh;
+if(solid>.5){gl_FragColor=vec4(c*mix(.62,1.5,lit),1.);return;}float al=mix(ghost,.95,lit);gl_FragColor=vec4(c*al*mix(1.,1.25,lit),al*mix(1.,.3,lit));}`;
+function loadNet(D){
+  const k=1/65535*2.2,quad=new Float32Array([0,-1,0,1,1,-1,1,1]),mid=new V(.5,-.5,.5);
+  const fix=(x,y,z)=>new V(x,-z,y);// front of the head towards you, top of the head up
+  const colour={kc:WIRING.kcType.map(kcCol),pn:D.cells.pn.map(()=>LAY.pn[1])};
+  for(const [name,G] of Object.entries(D.groups)){
+    const s=bytes(G.seg,Uint16Array),n=s.length/10,A=new Float32Array(n*3),B2=new Float32Array(n*3),I=new Uint16Array(n*4);
+    for(let i=0;i<n;i++){const j=i*10;A[i*3]=s[j]*k;A[i*3+1]=-s[j+2]*k;A[i*3+2]=s[j+1]*k;B2[i*3]=s[j+3]*k;B2[i*3+1]=-s[j+5]*k;B2[i*3+2]=s[j+4]*k;I[i*4]=s[j+6];I[i*4+1]=s[j+7];I[i*4+2]=s[j+8];I[i*4+3]=s[j+9]}
+    const geo=new THREE.InstancedBufferGeometry();geo.setAttribute('corner',new THREE.BufferAttribute(quad,2));geo.setIndex([0,2,1,1,2,3]);geo.setAttribute('a',new THREE.InstancedBufferAttribute(A,3));geo.setAttribute('b',new THREE.InstancedBufferAttribute(B2,3));geo.setAttribute('info',new THREE.InstancedBufferAttribute(I,4,true));geo.instanceCount=n;
+    const px=new Float32Array(G.n*4),c=new THREE.Color();for(let i=0;i<G.n;i++){c.set(colour[name]?colour[name][i]:LAY[name][1]);px.set([c.r,c.g,c.b,-99],i*4)}
+    const tex=new THREE.DataTexture(px,G.n,1,THREE.RGBAFormat,THREE.FloatType);tex.needsUpdate=true;
+    const mat=new THREE.ShaderMaterial({vertexShader:VERT,fragmentShader:FRAG,uniforms:{tex:{value:tex},count:{value:G.n},wide:{value:1.5*k*65535},front:{value:0},power:{value:{kc:1,pn:.75,mbon:.5,apl:.3,dan:1}[name]},solid:{value:0},ghost:{value:name==='kc'?.016:.02},px:{value:new THREE.Vector2(1,1)}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendEquation:THREE.AddEquation});
+    const mesh=new THREE.Mesh(geo,mat);mesh.frustumCulled=false;ns3.add(mesh);
+    const q=bytes(G.soma,Float32Array),m=q.length/5,som=new THREE.InstancedMesh(new THREE.SphereGeometry(1,10,8),new THREE.MeshBasicMaterial({transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}),Math.max(1,m)),own=[],pos=[];
+    for(let i=0;i<m;i++){const j=i*5,r=q[j+4]*k*.8;own.push(q[j]);pos.push([fix(q[j+1]*k,q[j+2]*k,q[j+3]*k),r]);som.setMatrixAt(i,mat4.compose(fix(q[j+1]*k,q[j+2]*k,q[j+3]*k),quat.identity(),new V(r,r,r)));c.fromArray(px,q[j]*4);som.setColorAt(i,c)}
+    som.count=m;som.frustumCulled=false;ns3.add(som);nets[name]={mesh,som,own,pos,px,tex,mat,A,I,n:G.n}}
+  regions=new THREE.Group();ns3.add(regions);let mbc=new V(),cnt=0;
+  for(const [name,R] of Object.entries(D.rois)){const v=bytes(R.v,Float32Array),p=new Float32Array(v.length);for(let i=0;i<v.length;i+=3){p[i]=v[i]*k;p[i+1]=-v[i+2]*k;p[i+2]=v[i+1]*k}
+    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));geo.setIndex(new THREE.BufferAttribute(bytes(R.f,Uint16Array),1));geo.computeVertexNormals();geo.computeBoundingSphere();if(name!=='AL'&&name!=='brain'){mbc.add(geo.boundingSphere.center);cnt++}
+    regions.add(new THREE.Mesh(geo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(name==='brain'?'#6f8296':'#8fa1b3')}},vertexShader:'varying float r;void main(){vec4 p=modelViewMatrix*vec4(position,1.);r=1.-abs(dot(normalize(normalMatrix*normal),normalize(p.xyz)));gl_Position=projectionMatrix*p;}',fragmentShader:'varying float r;uniform vec3 c;void main(){gl_FragColor=vec4(c*(.003+.075*pow(r,3.)),1.);}'})))}
+  mbc.multiplyScalar(1/cnt);no.target.copy(mbc);nc.position.copy(mbc).add(new V(-2.48,.72,3.08));no.update();
+  $('layers').innerHTML=Object.entries(LAY).map(([k,[n,c,on]])=>`<button data-l="${k}" aria-pressed="${!!on}">${n}</button>`).join('');layers();
+  $('who').textContent='Drag to turn, scroll to zoom, click a neuron or a fly';if(last)glow(...last)}
+function layers(){for(const b of $('layers').children){const on=b.getAttribute('aria-pressed')==='true',l=b.dataset.l;if(nets[l]){nets[l].mesh.visible=nets[l].som.visible=on}else if(l==='roi')regions.visible=on;else for(const n of Object.values(nets)){n.mat.uniforms.solid.value=+on;n.mat.depthWrite=on;n.mat.transparent=!on;n.mat.needsUpdate=true;0}}}
+$('layers').onclick=e=>{const b=e.target.closest('button');if(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');layers()}};
+let last=null;const outs=WIRING.mbon.map(()=>0);WIRING.out.forEach(([k,m,w])=>{outs[m]+=w});
+// ---------- spikes ----------
+// Which Kenyon cells fire comes from the playing network. When they fire is simulated: inputs spike at random,
+// faster when their sense is stronger; an output cell charges up with each spike by its real synapse count.
+let clock=0,lastT=0,drv=null,onset=0,until=0,count10=[];const spikes=[],marksL=[],kcv=new Float32Array(WIRING.kc.length),mbv=new Float32Array(WIRING.mbon.length),toOut=WIRING.kc.map(()=>[]);WIRING.out.forEach(([k,m,w])=>toOut[k].push([m,w/outs[m]]));
+let firing=[],aplv=0;const GAIN=12,ROW={pn:0,kc:1,mbon:2};
+function fireCell(name,i){const n=nets[name];if(n){n.px[i*4+3]=clock;n.dirty=true}if(name in ROW)spikes.push([clock,ROW[name],i/(name==='kc'?WIRING.kc.length:name==='pn'?netCells.length||127:WIRING.mbon.length),'#f08a3a'])}
+// ---------- whose brain is on screen ----------
+let focus=0;const shownFly=()=>focus||Math.max(1,turn);
+function title(){const p=shownFly(),k=cfg.kinds[p-1];$('bt').innerHTML=sp(`${FLY[p-1].n}: `+(k==='trained'?p===turn&&!over?'playing':'watching':k==='you'?'you play this one, so no network':k==='greedy'?'only counts seeds, no network':'guesses, no network'))}
+function look(p){focus=p;spikes.length=marksL.length=count10.length=queue.length=0;onset=-9;for(const n of Object.values(nets)){for(let i=0;i<n.n;i++)n.px[i*4+3]=-99;n.dirty=true}
+  for(const b of document.querySelectorAll('[data-eye]'))b.setAttribute('aria-pressed',+b.dataset.eye===focus);$('views3').firstChild.setAttribute('aria-pressed',!focus);title();$('now').textContent='';if(turn>0&&!over)react('Looks at the board')}
+// the fly on screen runs its network on the board as seen from its own seat
+function react(label,soft){const p=shownFly();if(cfg.kinds[p-1]!=='trained')return;const n=turn>0?turn:p;glow(B.fire(shown,p,n),B.drive(shown,p,n),700,label,soft)}
+const view=v=>{const d=4,q={angled:[-.62,.18,.77],front:[0,.12,1],side:[-1,.12,.02],top:[0,1,.02]}[v];nc.position.copy(no.target).add(new V(...q).multiplyScalar(d));no.update()};
+$('views3').onclick=e=>{const v=e.target.dataset.v;if(v==='follow')look(0);else if(v)view(v)};
+{let x,y;cv.addEventListener('pointerdown',e=>{x=e.clientX;y=e.clientY});cv.addEventListener('pointerup',e=>{if(Math.hypot(e.clientX-x,e.clientY-y)>6)return;const b=cv.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top;let best=Math.max(34,b.width*.075),hit=0;
+  for(const f of flies){const q=f.mod.o.position.clone();q.y+=.3;q.project(cam);const d=Math.hypot((q.x+1)/2*b.width-X,(1-q.y)/2*b.height-Y);if(d<best){best=d;hit=f.p}}if(hit)look(hit)})}
+const halo=add(sc,new THREE.RingGeometry(.78,.86,56),new THREE.MeshBasicMaterial({color:lin('#f08a3a'),transparent:true,opacity:.9,depthWrite:false}),0,.02,0);halo.rotation.x=-Math.PI/2;halo.castShadow=false;
+let queue=[];
+function glow(on,drive,ms,label,soft){if(soft&&clock-onset<1)return;last=on&&on.length?[on,drive,ms,label]:null;firing=on||[];drv=firing.length?drive:null;if(label)marksL.push([clock,label]);
+  $('now').textContent=label?label.endsWith('?')?`Weighing ${label.slice(0,-1).toLowerCase()}`:label.endsWith('!')?`Chooses ${label.slice(0,-1).toLowerCase()}`:label:'Watching the seeds land';
+  if(!drv){$('now').textContent='';return}onset=clock;until=clock+1;mbv.fill(0);
+  netCells.forEach((ty,i)=>{const x=Math.max(0,(drv[ty]||0)*1.5-.5);if(Math.random()<x*1.4){const t=clock+Math.random()*.22;queue.push([t,'pn',i]);if(Math.random()<x)queue.push([t+.1+Math.random()*.08,'pn',i])}});
+  for(const k of firing){const t=clock+.3+Math.random()*.28;queue.push([t,'kc',k]);if(Math.random()<.5)queue.push([t+.12,'kc',k])}}
+function brainStep(t){const dt=Math.min(.25,(t-lastT)/1000)*(paused?0:Math.min(4,pace()));lastT=t;if(!dt)return;clock+=dt;
+  const due=queue.filter(e=>e[0]<=clock);if(due.length){queue=queue.filter(e=>e[0]>clock);for(const [,n,i] of due){fireCell(n,i);
+    if(n==='kc'){count10.push(clock);aplv+=1/40;if(aplv>1){aplv=0;fireCell('apl',0)}for(const [m,w] of toOut[i]){mbv[m]+=w*GAIN;if(mbv[m]>1){mbv[m]-=1;queue.push([clock+.14+Math.random()*.08,'mbon',m])}}}}}
+  while(spikes.length&&spikes[0][0]<clock-SPAN)spikes.shift();while(marksL.length&&marksL[0][0]<clock-SPAN)marksL.shift();while(count10.length&&count10[0]<clock-.5)count10.shift()}
+const SPAN=6,rc=$('raster'),rx=rc.getContext('2d');let numT=0;
+function drawRaster(t){const w=rc.clientWidth,h=rc.clientHeight,k=Math.min(2,devicePixelRatio||1);if(rc.width!==Math.round(w*k)){rc.width=Math.round(w*k);rc.height=Math.round(h*k)}
+  rx.setTransform(k,0,0,k,0,0);rx.clearRect(0,0,w,h);const L=98,Y=[[24,34],[66,76],[150,34]];rx.font='500 13px "IBM Plex Sans",sans-serif';rx.textBaseline='middle';
+  [['Inputs',LAY.pn[1]],['Kenyon cells',LAY.kc[1]],['Outputs',LAY.mbon[1]]].forEach(([n,c],i)=>{rx.fillStyle='#111416';rx.fillRect(L,Y[i][0],w-L,Y[i][1]);rx.fillStyle=c;rx.fillText(n,0,Y[i][0]+Y[i][1]/2)});
+  const X=c=>w-(clock-c)/SPAN*(w-L);
+  let end=-99;for(const [c,n] of marksL){const x=X(c);if(x<L)continue;rx.fillStyle='#ffffff55';rx.fillRect(x,18,1,h-18);if(x>end){rx.fillStyle='#fff';rx.fillText(n,x+3,10);end=x+rx.measureText(n).width+10}}
+  for(const [c,g,y,col] of spikes){const x=X(c);if(x<L)continue;const age=clock-c;rx.fillStyle=age<.12?'#fff':col;rx.fillRect(x-1,Y[g][0]+y*(Y[g][1]-2),age<.12?4:2.2,2.2)}
+  if(t-numT>200){numT=t;$('num').textContent=count10.length?`${new Set(spikes.filter(e=>e[1]===1&&e[0]>clock-.6).map(e=>e[2])).size} of ${WIRING.kc.length.toLocaleString('en')} Kenyon cells just fired`:'Quiet'}}
+let slow=false;$('slow').onclick=e=>{slow=!slow;e.target.setAttribute('aria-pressed',slow)};
+let netCells=[];
+function drawNet(t){if(!nets.kc)return;const w=$('net').clientWidth,h=$('net').clientHeight,c=new THREE.Color();
+  for(const n of Object.values(nets)){const u=n.mat.uniforms;u.front.value=clock;u.px.value.set(w,h);if(n.dirty){n.tex.needsUpdate=true;n.dirty=false;n.hot=clock}
+    if(n.som.instanceColor&&(!n.init||clock-(n.hot||-9)<2)){n.own.forEach((o,i)=>{const a=Math.exp(-Math.max(0,clock-n.px[o*4+3])*3.5),[P,R]=n.pos[i],z=Math.min(R,.0125)*(1+a*.5);c.setRGB(.1+a*.95,.11+a*a*.75,.12+a*a*a*.45);n.som.setColorAt(i,c);n.som.setMatrixAt(i,mat4.compose(P,quat.identity(),new V(z,z,z)))});n.som.instanceMatrix.needsUpdate=true;n.som.instanceColor.needsUpdate=true;n.init=1}}
+  no.update();ng.render(ns3,nc)}
+{let dx,dy;const c=$('brain');c.addEventListener('pointerdown',e=>{dx=e.clientX;dy=e.clientY});c.addEventListener('pointerup',e=>{if(!nets.kc||Math.hypot(e.clientX-dx,e.clientY-dy)>5)return;
+  const r=c.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,m=new THREE.Matrix4().multiplyMatrices(nc.projectionMatrix,nc.matrixWorldInverse).elements;let best=1e9,hit=null;
+  for(const [name,n] of Object.entries(nets)){if(!n.mesh.visible)continue;const A=n.A;for(let i=0,j=0;j<A.length;i++,j+=3){const x=A[j],y=A[j+1],z=A[j+2],q=m[3]*x+m[7]*y+m[11]*z+m[15];if(q<=0)continue;const u=((m[0]*x+m[4]*y+m[8]*z+m[12])/q+1)/2*r.width-X,v=(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/q)/2*r.height-Y,g=n.I[i*4],s=u*u+v*v-(clock-n.px[g*4+3]<.8?60:0);if(s<best){best=s;hit=[name,g]}}}
+  if(!hit||best>150){$('who').textContent='No neuron there. Try closer to a branch.';return}const [k,g]=hit;
+  $('who').textContent=k==='kc'?`Kenyon cell ${WIRING.kcType[g]}, body ID ${WIRING.kc[g]}`:k==='mbon'?`Output neuron ${WIRING.mbonType[g]}, body ID ${WIRING.mbon[g]}`:k==='pn'?`Input neuron ${WIRING.pn[netCells[g]].type}`:k==='apl'?'APL, the neuron that keeps most Kenyon cells quiet':'Dopamine neuron, which teaches in a real fly. Not used during play.'})}
+// ---------- motion ----------
+function step(f,t){
+  if(!f.m){f.h=Math.max(0,f.h-.06);return}
+  const m=f.m,k=Math.min(1,(t-m.t)/m.d),e=k<.5?2*k*k:1-2*(1-k)*(1-k);
+  f.x=m.x+(m.to.x-m.x)*e;f.y=m.y+(m.to.y-m.y)*e+(still?0:Math.sin(t/60)*.003);f.h=Math.max(m.land?Math.sin(k*Math.PI)*.8:.45,m.land&&k>.9?0:.25*(1-k));
+  let d=((m.ang-f.a+Math.PI*3)%TAU)-Math.PI;f.a+=d*.25;
+  if(k>=1){f.m=null;if(m.land)f.a=m.to.a;m.done()}
+}
+const pace=()=>cfg.speed*(slow?.25:1);
+const wait=ms=>new Promise(r=>{const id=run;let left=still?Math.min(ms,250):ms,l=performance.now();const tick=()=>{if(id!==run)return;const n=performance.now();if(!paused)left-=(n-l)*pace();l=n;left<=0?r():setTimeout(tick,12)};tick()});
+function goTo(f,to,land){return new Promise(done=>{const dx=to.x-f.x,dy=to.y-f.y,L=Math.hypot(dx,dy),d=still?1:(150+L*1300)/pace();f.m={x:f.x,y:f.y,to,t:performance.now(),d,land,ang:L>.002?Math.atan2(dy,dx):f.a,done}})}
+const live=async(id,pr)=>{await pr;if(id!==run)await new Promise(()=>{});while(paused)await wait(30)};
+
+// ---------- sound: fruit flies beat their wings about 200 times a second ----------
+let ac=null,vol;
+function hum(on){if(!ac)return;vol.gain.setTargetAtTime(on&&$('buzz').getAttribute('aria-pressed')==='true'?.035:0,ac.currentTime,.04)}
+$('buzz').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);try{if(!ac){ac=new AudioContext();const o=ac.createOscillator(),l=ac.createBiquadFilter();vol=ac.createGain();vol.gain.value=0;o.type='sawtooth';o.frequency.value=205;l.type='lowpass';l.frequency.value=900;o.connect(l).connect(vol).connect(ac.destination);o.start()}ac.resume()}catch(x){}if(!on)hum(false)};
+
+// ---------- move bars ----------
+const pit=i=>`Pit ${i%(E.K+1)+1}`,drawBrain=(o,label,p,ms)=>{if(!p||focus&&focus!==p)return;glow(o&&o.on,o&&o.on.length?B.drive(o.nb,p,o.res.nextPlayer):null,ms,label)};
+// between decisions the fly on screen keeps reacting to the board as each seed lands
+const watch=(p,label)=>react(label,!label);
+function showOpts(o,upto,best){const lo=Math.min(...o.map(x=>x.score)),hi=Math.max(...o.map(x=>x.score));
+  $('opts').innerHTML=o.map((x,i)=>i>upto?'':`<div class="opt${x===best?' best':''}"><span>Pit ${x.move%(E.K+1)+1}</span><div><i style="width:${hi>lo?8+92*(x.score-lo)/(hi-lo):100}%"></i></div><span>${x.score>=0?'+':'−'}${Math.abs(x.score).toFixed(1)}</span></div>`).join('')}
+
+// ---------- game ----------
+const name=p=>cfg.kinds[p-1]==='you'?`You (${FLY[p-1].n})`:FLY[p-1].n,isYou=p=>cfg.kinds[p-1]==='you';
+const sp=t=>t.replace(/[DZ]\. [a-z]+/g,m=>`<i class="sp">${m}</i>`),say=t=>{$('say').innerHTML=sp(t)};
+function panel(){
+  $('count').innerHTML=[2,3,4,5].map(n=>`<button data-n="${n}" aria-pressed="${n===cfg.n}">${n} players</button>`).join('');
+  $('seats').innerHTML=FLY.slice(0,cfg.n).map(({n,c},i)=>`<div class="seat" id="s${i+1}"><i style="background:${c}"></i><i class="sp" style="all:unset;font:italic 500 16px IBM Plex Serif,Georgia,serif;grid-column:2/4">${n}</i><b id="v${i+1}">0</b><select id="k${i}" aria-label="Who plays ${n}">${Object.keys(KINDS).map(k=>`<option value="${k}"${cfg.kinds[i]===k?' selected':''}>${KINDS[k]}</option>`).join('')}</select><button class="eye" data-eye="${i+1}" aria-pressed="${focus===i+1}">See brain</button></div>`).join('');
+  $('extra').checked=cfg.extra;$('speed').value=cfg.speed}
+function marks(){for(let p=1;p<=E.N;p++){$('v'+p).textContent=shown[E.ownStoreIdx(p)];$('s'+p).classList.toggle('on',p===turn&&!over)}$('undo').disabled=!past.some(h=>isYou(h.turn))}
+function build(){
+  E=makeConfig({numPlayers:cfg.n,pitsPerPlayer:6,stonesPerPit:4,captureParity:'even',terminationMode:'klasik',grantExtraTurn:cfg.extra});
+  B=makeBrain(E,1000+cfg.n,WIRING);const w=WEIGHTS[cfg.n+(cfg.extra?'x':'')],s=atob(w.w);for(let i=0;i<s.length;i++)B.w[i]=(s.charCodeAt(i)<<24>>24)*w.scale;
+  flies=[];for(let p=1;p<=E.N;p++)flies.push({p,...home(p),h:0,load:0,m:null});backdrop()}
+const home=p=>{const q=perch(p);return{x:q.x,y:q.y,a:q.a}};
+function start(s){
+  run++;if(focus>cfg.n)focus=0;hum(false);loose=[];hot=null;over=false;choose=null;$('pits').innerHTML='';build();
+  board=s?s.board.slice():E.newBoard();shown=board.slice();turn=s?s.turn:1+Math.floor(Math.random()*E.N);past=s?s.past||[]:[];panel();marks();drawBrain();$('opts').innerHTML='';
+  if(turn<0)finish();else loop(run)}
+function sowPath(b,p,m){const own=E.ownStoreIdx(p),out=[];let n=b[m],i=m;const keep=n>1;if(keep)n--;while(n){i=E.nextIndex(i);if(E.isStore(i)&&i!==own)continue;out.push(i);n--}return{keep,out}}
+function pick(p,id){return new Promise(ok=>{
+  const mv=E.getValidMoves(board,p);
+  $('pits').innerHTML=mv.map(i=>{return`<button data-i="${i}" aria-label="Pit ${i%(E.K+1)+1}, ${board[i]} seeds"></button>`}).join('');
+  choose=i=>{if(id!==run||paused)return;choose=null;$('pits').innerHTML='';ok(i)}})}
+$('pits').onclick=e=>{const b=e.target.closest('button');if(b&&choose)choose(+b.dataset.i)};
+async function loop(id){
+  while(turn>0){
+    marks();const p=turn,f=flies[p-1],kind=cfg.kinds[p-1];let mv;
+    if(kind==='you'){say(`Your turn, ${FLY[p-1].n}. Pick a pit.`);title();drawBrain();$('opts').innerHTML='<p>The flies are waiting.</p>';mv=await pick(p,id)}
+    else{
+      say(`${name(p)} is thinking.`);title();
+      const o=B.think(board,p,kind,'parity');let c=kind==='random'?o[Math.floor(Math.random()*o.length)]:B.best(o,Math.random);
+      if(kind==='random'){drawBrain();$('opts').innerHTML='';await live(id,wait(500))}
+      else for(let i=0;i<o.length;i++){hot=o[i].move;drawBrain(o[i],o[i].on.length?pit(o[i].move)+'?':'',p,1100/cfg.speed);showOpts(o,i);await live(id,wait(kind==='trained'?1250:200))}
+      if(kind!=='random'){drawBrain(c,c.on.length?pit(c.move)+'!':'',p,1200/cfg.speed);showOpts(o,99,c)}hot=c.move;await live(id,wait(kind==='trained'?1250:300));mv=c.move}
+    past.push({board:board.slice(),turn:p});if(past.length>200)past.shift();
+    const nb=board.slice(),res=E.applyMove(nb,p,mv,'parity'),path=sowPath(board,p,mv);
+    say(`${name(p)} ${isYou(p)?'pick':'picks'} pit ${mv%(E.K+1)+1}.`);hot=null;hum(true);
+    await live(id,goTo(f,place(mv)));f.load=path.out.length;shown[mv]=path.keep?1:0;await live(id,wait(120));
+    for(const i of path.out){await live(id,goTo(f,place(i)));shown[i]++;f.load--;marks();watch(p,'')}
+    if(res.captured){const l=res.lastIndex;say(`${name(p)} ${isYou(p)?'take':'takes'} ${res.capturedAmount} seeds from ${FLY[E.playerOfIdx(l)-1].n}!`);await live(id,wait(260));f.load=shown[l];shown[l]=0;await live(id,goTo(f,place(E.ownStoreIdx(p))));shown[E.ownStoreIdx(p)]+=f.load;f.load=0;marks();watch(p,'Capture');await live(id,wait(150))}
+    await live(id,goTo(f,home(p),true));hum(false);
+    if(res.gameOver){await sweep(id)}
+    if(shown.some((v,i)=>v!==nb[i]))console.error('animation differs from engine',shown,nb);
+    board=nb;shown=nb.slice();turn=res.nextPlayer;
+    if(res.extraTurn&&turn>0){say(`${name(p)} ${isYou(p)?'get':'gets'} another turn.`);await live(id,wait(450))}
+  }
+  finish()}
+async function sweep(id){
+  say('No seeds left to move. Everyone keeps their own side.');const t=performance.now(),d=still?1:700/pace(),add=[];
+  for(let i=0;i<E.TOTAL_POS;i++)if(!E.isStore(i)&&shown[i]){const s=E.ownStoreIdx(E.playerOfIdx(i));for(let k=0;k<shown[i];k++)loose.push({a:place(i),b:place(s),t:t+k*(still?0:60/pace()),d});add[s]=(add[s]||0)+shown[i];shown[i]=0}
+  await live(id,wait(1700));loose=[];add.forEach((n,s)=>{shown[s]+=n})}
+function finish(){over=true;marks();title();const s=E.getScores(shown).slice(1),m=Math.max(...s),w=s.map((v,i)=>v===m?i+1:0).filter(Boolean);
+  say(w.length>1?`${w.map(name).join(' and ')} share the win with ${m} seeds.`:`${name(w[0])} ${isYou(w[0])?'win':'wins'} with ${m} seeds!`);
+  const id=run;if(!still)(async()=>{for(;;)for(const p of w){const c=home(p),a=Math.random()*TAU;await live(id,goTo(flies[p-1],{x:c.x+.05*Math.cos(a),y:c.y+.05*Math.sin(a),a}));}})()}
+
+// ---------- controls ----------
+$('count').onclick=e=>{const n=+e.target.dataset.n;if(n){cfg.n=n;keep();start()}};
+$('seats').onclick=e=>{const p=+e.target.dataset.eye;if(p)look(focus===p?0:p)};
+$('seats').onchange=e=>{const i=+e.target.id.slice(1),was=turn===i+1&&!over;cfg.kinds[i]=e.target.value;keep();if(was)start({board,turn,past});else marks();title()};
+$('new').onclick=()=>{setPause(false);start()};
+const setPause=v=>{paused=v;$('pause').textContent=v?'Resume':'Pause';if(v)hum(false)};
+$('pause').onclick=()=>setPause(!paused);
+$('undo').onclick=()=>{let h;while((h=past.pop())&&!isYou(h.turn));if(h){setPause(false);start({board:h.board,turn:h.turn,past})}};
+$('extra').onchange=e=>{cfg.extra=e.target.checked;keep();start()};
+$('speed').oninput=e=>{cfg.speed=+e.target.value;keep()};
+const keep=()=>{try{localStorage.setItem('flymancala3',JSON.stringify(cfg))}catch(x){}};
+function size(){for(const [el,re,ca] of [['stage',gl,cam],['net',ng,nc]]){const w=$(el).clientWidth,h=$(el).clientHeight;re.setPixelRatio(Math.min(devicePixelRatio||1,1.75)*quality);re.setSize(w,h,false);ca.aspect=w/h;ca.fov=el==='stage'?(w/h<1?38/Math.max(w/h,.55):38):36;ca.updateProjectionMatrix()}}
+const ro=new ResizeObserver(size);ro.observe($('stage'));ro.observe($('net'));io.observe($('stage'));io.observe($('net'));io.observe($('live'));
+if(document.fonts&&document.fonts.load)document.fonts.load('600 54px "IBM Plex Sans"').then(()=>{for(const k in digits)delete digits[k]}).catch(()=>{});
+{const s=document.createElement('script');s.src='brain-data.js';s.onload=()=>{netCells=BRAINDATA.cells.pn;loadNet(BRAINDATA)};s.onerror=()=>{$('who').textContent='The neuron file did not load. The game still works.'};document.body.append(s)}
+$('bars').innerHTML=[2,3,4,5].map(n=>{const w=WEIGHTS[n];return`<div class="bar"><span>${n} players</span><div><i style="width:${w.trained_vs_greedy.win}%"></i><u style="left:${w.chance}%"></u></div><span>${Math.round(w.trained_vs_greedy.win)}%</span></div>`}).join('');
+$('barnote').textContent=`Each figure comes from ${WEIGHTS[2].evalGames.toLocaleString('en')} test games without extra turns, with everyone making a random move 2% of the time. A control brain with the same cells but shuffled inputs did about as well (${[2,3,4,5].map(n=>Math.round(WEIGHTS[n].shuffled)+'%').join(', ')}), so the real layout gives no clear advantage at mancala.`;
+const ok=c=>c&&[2,3,4,5].includes(c.n)&&Array.isArray(c.kinds)&&c.kinds.length===5&&c.kinds.every(k=>KINDS[k])&&c.speed>=1&&c.speed<=8;
+try{const c=JSON.parse(localStorage.getItem('flymancala3'));if(ok(c))cfg={...cfg,...c,extra:!!c.extra}}catch(x){}
+const h=window.claude&&window.claude.hot;
+if(h&&h.snapshot)h.snapshot(()=>({cfg,board,turn,past}));
+const boot=d=>{size();if(d&&ok(d.cfg)&&d.board){cfg=d.cfg;start(d)}else start();requestAnimationFrame(draw)};
+h&&h.ready?h.ready(boot):boot(h&&h.data);
+window.__fly=()=>({focus,fired:count10.length,flyAt:flies.map(f=>{const q=f.mod.o.position.clone();q.y+=.3;q.project(cam);return[(q.x+1)/2,(1-q.y)/2]}),turn,over,board,shown,run,net:!!nets.kc});
+}
+</script></body></html>
