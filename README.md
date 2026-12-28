@@ -4,6 +4,8 @@
 
 Or open `index.html` in a browser (it needs internet for three.js and fonts; keep `wiring.js` and `brain-data.js` beside it). The page is in English and Turkish. Take a seat yourself: pointing at a pit shows where the move ends, and a trained fly can suggest one. Click a fly to see its own network: all flies use the same scanned neurons, but each has its own links from board senses to inputs and its own training.
 
+There is also a [true-size version](true-size/), where flies, larvae, seeds and boards have their real sizes: https://pisanzapra.github.io/drosophila-mancalae/true-size/
+
 - `rules.js`: the game rules, explained at the top of the file; test them with `node train/test-rules.js`
 - `brain.js`: Kenyon cell network using the real input wiring; only the readout learns
 - `train/train.js`: self-play TD training and test matches: `node train/train.js <players> <seconds> [fly 1-5 | shuffle]`
