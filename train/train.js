@@ -1,52 +1,26 @@
-// node train/train.js <players> <extraTurn 0|1> <seconds> [fly 1-5 | shuffle]
+// node train/train.js <players> <seconds> [fly 1-5 | shuffle]
 // Every fly has its own links from board senses to input types, and learns by itself.
 const fs = require('fs'), path = require('path');
 const { makeConfig } = require('../rules.js'), { makeBrain } = require('../brain.js');
-const N = +process.argv[2], X = process.argv[3] === '1', SEC = +process.argv[4];
-const E = makeConfig({ numPlayers: N, pitsPerPlayer: 6, stonesPerPit: 4, captureParity: 'even', terminationMode: 'klasik', grantExtraTurn: X });
-const SH = process.argv[5] === 'shuffle', FLY = +process.argv[5] || 1;
+const N = +process.argv[2], SEC = +process.argv[3];
+const E = makeConfig({ numPlayers: N, pitsPerPlayer: 6, stonesPerPit: 4 });
+const SH = process.argv[4] === 'shuffle', FLY = +process.argv[4] || 1;
 const B = makeBrain(E, 1000 + N + 100 * (FLY - 1), JSON.parse(fs.readFileSync(path.join(__dirname, '../connectome/wiring.json'))), SH);
-let a = 77 + N * 10 + X + 1000 * (FLY - 1); // separate random stream for play
-const R = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
-const CAP = 400;
-function selfPlay(alpha, eps) {
-  let b = E.newBoard(), p = 1 + Math.floor(R() * N), n = 0; const log = Array.from({ length: N + 1 }, () => []);
-  while (p > 0 && n++ < CAP) {
-    const o = B.think(b, p, 'trained', 'parity'), c = R() < eps ? o[Math.floor(R() * o.length)] : B.best(o, R);
-    if (!c.res.gameOver) log[p].push({ on: c.on, now: c.now });
-    b = c.nb; p = c.res.nextPlayer;
-  }
-  if (p > 0) return;
-  for (let q = 1; q <= N; q++) {
-    let later = B.lead(b, q), G = 0; const L = log[q], lam = 0.8;
-    for (let i = L.length - 1; i >= 0; i--) {
-      const boot = i === L.length - 1 ? 0 : B.value(L[i + 1].on);
-      const target = (later - L[i].now) + (i === L.length - 1 ? 0 : (1 - lam) * boot + lam * G);
-      B.learn(L[i].on, target)(alpha); G = target; later = L[i].now;
-    }
-  }
-}
-// Seat 'hero' among N-1 copies of 'foe'; every seat and starter used equally. Shared wins count as a fraction.
-function match(hero, foe, games) {
-  let win = 0, cut = 0;
-  for (let g = 0; g < games; g++) {
-    const h = 1 + g % N; let b = E.newBoard(), p = 1 + Math.floor(g / N) % N, n = 0;
-    while (p > 0 && n++ < CAP) {
-      const kind = p === h ? hero : foe, o = B.think(b, p, kind, 'parity');
-      const c = kind === 'random' || R() < 0.02 ? o[Math.floor(R() * o.length)] : B.best(o, R);
-      b = c.nb; p = c.res.nextPlayer;
-    }
-    if (p > 0) cut++;
-    const s = E.getScores(b).slice(1), m = Math.max(...s), t = s.filter(v => v === m).length;
-    if (s[h - 1] === m) win += 1 / t;
-  }
-  return { win: +(100 * win / games).toFixed(1), cut };
-}
-const t0 = Date.now(); let g = 0;
-while (Date.now() - t0 < SEC * 1000) { const f = (Date.now() - t0) / SEC / 1000; selfPlay(0.05 * (1 - f) + 0.004, 0.12 * (1 - f) + 0.02); g++; }
-const G = 1200, out = { N, fly: FLY, extraTurn: X, wiring: SH ? 'shuffled' : 'real', games: g, evalGames: G, chance: +(100 / N).toFixed(1),
-  trained_vs_greedy: match('trained', 'greedy', G), trained_vs_random: match('trained', 'random', G), greedy_vs_random: match('greedy', 'random', G) };
+const { execFileSync } = require('child_process'), os = require('os'), bin = path.join(os.tmpdir(), 'fly-mancala-train'), tag = path.join(os.tmpdir(), `fly-${process.pid}`);
+// The practice games run in C (fast.c), several times faster than in JavaScript.
+if (!fs.existsSync(bin) || fs.statSync(bin).mtimeMs < fs.statSync(path.join(__dirname, 'fast.c')).mtimeMs) {
+  execFileSync('gcc', ['-O3', '-march=native', '-o', tag + '.exe', path.join(__dirname, 'fast.c'), '-lm']); fs.renameSync(tag + '.exe', bin); }
+const { from, SRC, SYN, probe, ACTIVE } = B.wires, raw = a => Buffer.from(a.buffer, a.byteOffset, a.byteLength);
+fs.writeFileSync(tag + '.in', Buffer.concat([Int32Array.of(N, B.NKC, probe, ACTIVE, SRC.length), from, SRC, SYN].map(raw)));
+if (process.argv[5] === 'check') { // node train/train.js <players> 0 1 check : C and JavaScript must fire the same cells
+  let b = E.newBoard(), p = 1, q = '', want = []; for (let i = 0; i < 4000; i++) { const m = E.getValidMoves(b, p), r = E.applyMove(b, p, m[Math.random() * m.length | 0]); if (r.gameOver) { b = E.newBoard(); p = 1; continue; }
+    const o = B.fire(b, p, r.nextPlayer); q += `${p} ${r.nextPlayer} ${b.join(' ')}\n`; want.push(o.reduce((s, k) => (s * 31 + k) % 1000003, o.length)); p = r.nextPlayer; }
+  const got = execFileSync(bin, [tag + '.in', 'check'], { input: q }).toString().trim().split('\n').map(Number); fs.unlinkSync(tag + '.in');
+  console.log(N, 'players:', got.filter((g, i) => g === want[i]).length, 'of', want.length, 'boards fire identical cells'); process.exit(); }
+const [g, tg, tr, gr] = execFileSync(bin, [tag + '.in', tag + '.out', SEC, 77 + N * 10 + 1000 * FLY + (SH ? 500 : 0)]).toString().split(' ').map(Number);
+const res = fs.readFileSync(tag + '.out'); B.w.set(new Float32Array(res.buffer.slice(res.byteOffset, res.byteOffset + res.length))); fs.unlinkSync(tag + '.in'); fs.unlinkSync(tag + '.out');
+const out = { N, fly: FLY, wiring: SH ? 'shuffled' : 'real', games: g, evalGames: 6000, chance: +(100 / N).toFixed(1), trained_vs_greedy: { win: tg }, trained_vs_random: { win: tr }, greedy_vs_random: { win: gr } };
 let mx = 0; for (const v of B.w) mx = Math.max(mx, Math.abs(v));
 const q = Int8Array.from(B.w, v => Math.round(v / mx * 127));
-fs.writeFileSync(path.join(__dirname, `w${N}${X ? 'x' : ''}${SH ? '_shuffled' : '_' + FLY}.json`), JSON.stringify({ ...out, scale: mx / 127, w: Buffer.from(q.buffer).toString('base64') }));
+fs.writeFileSync(path.join(__dirname, `w${N}${SH ? '_shuffled' : '_' + FLY}.json`), JSON.stringify({ ...out, scale: mx / 127, w: Buffer.from(q.buffer).toString('base64') }));
 console.log(JSON.stringify(out));

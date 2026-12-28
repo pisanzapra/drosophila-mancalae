@@ -41,9 +41,11 @@ function makeBrain(E, seed, wiring, shuffle) {
       if (l < 0) continue;
       if (q === p) {
         if (l === E.ownStoreIdx(p)) store++;
-        else if (!E.isStore(l) && !E.isOwnPit(p, l) && b[l] % 2) chance = Math.max(chance, b[l] + 1);
-      } else if (!E.isStore(l) && E.isOwnPit(p, l) && b[l] % 2) {
-        danger = Math.max(danger, b[l] + 1); dangerSum += b[l] + 1;
+        else if (!E.isOwnPit(p, l) && b[l] % 2) chance = Math.max(chance, b[l] + 1);
+        else if (E.isOwnPit(p, l) && !b[l] && b[E.opposite[l]]) chance = Math.max(chance, b[E.opposite[l]] + 1);
+      } else if (!E.isStore(l)) {
+        const o = E.opposite[l], loss = E.isOwnPit(p, l) ? (b[l] % 2 ? b[l] + 1 : 0) : E.isOwnPit(q, l) && !b[l] && E.isOwnPit(p, o) ? b[o] : 0;
+        danger = Math.max(danger, loss); dangerSum += loss;
       }
     }
     const L = Math.max(-1, Math.min(1, lead(b, p) / 30));
@@ -70,6 +72,7 @@ function makeBrain(E, seed, wiring, shuffle) {
     for (const e of l) { src.push(e[0]); syn.push(e[1] / z); }
     from[k + 1] = src.length;
   });
+  const SRC = Int32Array.from(src), SYN = Float64Array.from(syn), X = new Float64Array(probe);
   const w = new Float32Array(NKC), act = new Float32Array(NKC), hist = new Int32Array(512);
   const bin = v => Math.max(0, Math.min(511, ((v + 2) * 128) | 0));
 
@@ -77,10 +80,11 @@ function makeBrain(E, seed, wiring, shuffle) {
   function fire(b, p, next) {
     const x = senses(b, p, next);
     hist.fill(0);
+    for (let i = 0; i < probe; i++) X[i] = x[i] - 0.5;
     for (let k = 0; k < NKC; k++) {
       if (from[k] === from[k + 1]) { act[k] = -9; continue; }
       let v = 0;
-      for (let j = from[k]; j < from[k + 1]; j++) v += (x[src[j]] - 0.5) * syn[j];
+      for (let j = from[k]; j < from[k + 1]; j++) v += X[SRC[j]] * SYN[j];
       act[k] = v; hist[bin(v)]++;
     }
     let cut = 511, n = 0;
@@ -111,6 +115,67 @@ function makeBrain(E, seed, wiring, shuffle) {
     for (const o of options) { if (o.score > m + 1e-9) { m = o.score; c = [o]; } else if (o.score > m - 1e-9) c.push(o); }
     return c[Math.floor(rand() * c.length)];
   }
-  return { NKC, w, think, best, lead, learn, value, fire, drive, landing };
+  // ---------- planning: ordinary search code; the network judges the boards at the end of each line ----------
+  const SIZE = N * (K + 1), judge = (b, p, next) => lead(b, p) + value(fire(b, p, next));
+  let stopAt = 0;
+  // Plays pit i for p on b itself. Returns who moves next, or 0 when the set is over. Same rules as rules.js, but fast.
+  function sow(b, p, i) {
+    const home = p * (K + 1) - 1, s = home - K; let h = b[i], l = i;
+    if (h > 1) { b[i] = 1; h--; } else b[i] = 0;
+    while (h) { if (++l === SIZE) l = 0; if (l % (K + 1) === K && l !== home) continue; b[l]++; h--; }
+    if (l !== home) {
+      const o = E.opposite[l];
+      if (l < s || l > home) { if (b[l] % 2 === 0) { b[home] += b[l]; b[l] = 0; } }
+      else if (b[l] === 1 && b[o]) { b[home] += 1 + b[o]; b[l] = 0; b[o] = 0; }
+    }
+    for (let k = 0; k < N; k++) {
+      const t = ((p - 1 + k) % N) * (K + 1); let any = 0; for (let j = 0; j < K; j++) any |= b[t + j];
+      if (!any) { let z = 0; for (let j = 0; j < SIZE; j++) if (j % (K + 1) !== K) { z += b[j]; b[j] = 0; } b[t + K] += z; return 0; }
+    }
+    return l === home ? p : p % N + 1;
+  }
+  // Two players: alpha-beta. The rival is expected to find its best answer.
+  function duel(b, me, q, d, lo, hi, ply) {
+    if (Date.now() > stopAt) throw stopAt;
+    const s = E.pitStart(q), mine = q === me, L = []; let m = mine ? -1e9 : 1e9;
+    for (let k = K - 1; k >= 0; k--) if (b[s + k]) { const c = b.slice(), n = sow(c, q, s + k); L.push([c, n, lead(c, q) + (n === q ? 1.5 : 0)]); }
+    L.sort((x, y) => y[2] - x[2]);
+    for (const [c, n] of L) {
+      const left = n === q ? d - .34 : d - 1; // playing again costs only a third of a turn, so chains are followed
+      const v = !n ? lead(c, me) : left <= 0 || ply > 14 ? (mine ? judge(c, me, n) : -judge(c, q, n)) : duel(c, me, n, left, lo, hi, ply + 1);
+      if (mine) { m = Math.max(m, v); lo = Math.max(lo, m); } else { m = Math.min(m, v); hi = Math.min(hi, m); }
+      if (lo >= hi) break;
+    }
+    return m;
+  }
+  // More players: every rival answers with the move that gains it most, the fly's own turns are searched in full.
+  function reply(b, q) {
+    const s = E.pitStart(q); let m = -1e9, x = -1;
+    for (let k = K - 1; k >= 0; k--) if (b[s + k]) { const c = b.slice(), n = sow(c, q, s + k), v = lead(c, q) + (n === q ? 1.5 : 0); if (v > m) { m = v; x = s + k; } }
+    return x;
+  }
+  function rounds(c, me, n, r, chain) {
+    if (Date.now() > stopAt) throw stopAt;
+    if (!n) return lead(c, me);
+    if (n !== me) { if (r <= 0) return judge(c, me, n); r--; chain = 0; for (let g = 0; n && n !== me && g < 40; g++) n = sow(c, n, reply(c, n)); if (!n) return lead(c, me); }
+    else if (chain > 4) return judge(c, me, n);
+    const s = E.pitStart(me); let m = -1e9;
+    for (let k = K - 1; k >= 0; k--) if (c[s + k]) { const d = c.slice(), q = sow(d, me, s + k); m = Math.max(m, rounds(d, me, q, r, chain + 1)); }
+    return m;
+  }
+  // Rescore the options by looking deeper and deeper until the time is up. Returns how many turns or rounds ahead it got.
+  function plan(options, p, ms, deepest) {
+    stopAt = Date.now() + ms; let done = 0;
+    for (let d = 1; d <= (deepest || 12); d++) {
+      let v;
+      try {
+        v = options.map(o => { const c = Uint8Array.from(o.nb), n = o.res.gameOver ? 0 : o.res.nextPlayer; if (!n) return lead(c, p);
+          return N === 2 ? duel(c, p, n, n === p ? d + .66 : d, -1e9, 1e9, 1) : rounds(c, p, n, d, 1); });
+      } catch (e) { if (e !== stopAt) throw e; break; }
+      options.forEach((o, i) => { o.score = v[i]; o.future = v[i] - o.now; }); done = d;
+    }
+    return done;
+  }
+  return { wires: { from, SRC, SYN, probe, ACTIVE }, NKC, w, think, plan, sow, best, lead, learn, value, fire, drive, landing };
 }
 if (typeof module !== 'undefined') module.exports = { makeBrain };

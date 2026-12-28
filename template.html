@@ -1,69 +1,87 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Fly mancala</title>
-<meta name="claude:search" content="A 3D mancala (Mangala) game for 2 to 5 players in which fruit flies carry seeds around a banana-slice board. Beside it, a 3D viewer shows a whole fruit fly brain with more than 6,000 real neurons from the Male CNS connectome. A wave of activity crosses it as the playing fly weighs each move. Watch flies play or take a seat yourself. Similar to a small Neuroglancer or FlyWire view joined to a board game.">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Serif:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<title>Drosophila mancalae</title>
+<meta name="claude:search" content="A 3D mancala (Mangala) game for 2 to 5 players in which fruit flies carry larvae around a banana slice, a kiwi slice or a petri dish. Beside it, a 3D viewer shows a whole fruit fly brain with more than 6,000 real neurons from the Male CNS connectome. A wave of activity crosses it as the playing fly weighs each move. Watch flies play or take a seat yourself, in English or Turkish. Similar to a small Neuroglancer or FlyWire view joined to a board game.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#17191b;--deep:#212427;--cream:#ece9e2;--ink:#17191b;--leaf:#f2a65a;--line:#3b4045}
+:root{color-scheme:dark;--page:#17191b;--ink:#ece9e2;--rule:#3b4045;--eye:#b5202c;--side:max(16px,4vw)}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--cream);font:400 16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:"IBM Plex Serif",Georgia,serif;font-weight:500;line-height:1.05;margin:0}
-h1{font-size:clamp(32px,4vw,40px)}h2{font-size:22px}i.sp{font-family:"IBM Plex Serif",Georgia,serif;font-style:italic;font-weight:500}p{margin:0;max-width:66ch}
-header,#views,#panels,footer>div{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
-header{padding-block:18px 6px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
-#views{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding-block:8px 12px}
-.view{position:relative;height:min(72vh,680px);min-height:400px;border-radius:8px;overflow:hidden;background:var(--deep)}
-#net{background:#050607}.view canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
-.cap{position:absolute;left:16px;right:16px;top:12px;pointer-events:none;font-weight:500;font-size:18px;line-height:1.3;text-shadow:0 1px 4px #000}
-#tools{max-width:1240px;margin:0 auto 12px;padding-inline:max(16px,3vw);display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between}#tools button{font-size:14px;padding:0 12px}
-#now{display:block;font-size:22px;font-weight:600;color:#ffd9a8;min-height:30px}#who{font-size:14px;font-weight:700;color:#f2a65a;display:block}
-#live{max-width:1240px;margin:0 auto 20px;padding-inline:max(16px,3vw)}#live>div{background:#050607;border-radius:8px;padding:12px 16px}
-#live .row{justify-content:space-between}#live b{font-size:18px}#num{font-weight:700;color:#f2a65a;font-variant-numeric:tabular-nums}#raster{display:block;width:100%;height:212px}
-#panels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;padding-bottom:36px}
-#pits button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--cream);background:#fff3;cursor:pointer;padding:0;min-height:0;width:40px;height:40px}
-#pits button:hover{background:#fff8}
-.box{background:var(--deep);border-radius:8px;padding:16px;display:grid;gap:10px}
-.seat{display:grid;grid-template-columns:16px minmax(0,1fr) auto 34px;gap:4px 10px;align-items:center;padding:4px 8px;border-radius:12px}
-.seat.on{background:#34393e}.seat select{grid-column:2}.seat .eye{grid-column:3/5}.seat>i:first-child{width:16px;height:16px;border-radius:50%;border:2px solid var(--cream)}
-.seat b:last-child{font:600 22px "IBM Plex Sans",sans-serif;text-align:right}
-button,select{font:500 16px "IBM Plex Sans",sans-serif;min-height:44px;border-radius:6px;border:1px solid var(--line);padding:0 14px;background:#2b2f33;color:var(--cream);cursor:pointer}
-select{width:100%;padding:0 8px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.row label{display:flex;gap:8px;align-items:center;min-height:44px}input{accent-color:var(--leaf)}input[type=checkbox]{width:22px;height:22px}
-[aria-pressed=true]{background:var(--cream);color:var(--ink)}#new{background:var(--leaf);color:var(--ink)}
-:focus-visible{outline:3px solid #fff;outline-offset:2px}
-.opt{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;gap:8px;align-items:center;font-size:14px;line-height:20px}
-.opt div{height:12px;border-radius:6px;background:#0003;overflow:hidden}.opt div i{display:block;height:100%;background:var(--cream)}.opt.best div i{background:var(--leaf)}.opt span:last-child{text-align:right}
-#opts{min-height:120px;display:grid;align-content:start}
-footer{background:#ece9e2;color:#1d2022;padding-block:36px}
-footer>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 40px}footer a{color:inherit}footer section{display:grid;gap:12px;align-content:start}
-.bar{display:grid;grid-template-columns:86px minmax(0,1fr) 44px;gap:10px;align-items:center;font-weight:700}
-.bar div{position:relative;height:24px;background:#d2cec4;border-radius:2px}.bar div i{display:block;height:100%;background:#a34a12;border-radius:2px}.bar div u{position:absolute;top:0;bottom:0;width:6px;margin-left:-3px;background:#fff;border:1px solid #1d2022}.bar{margin-bottom:6px}
-@media(max-width:980px){#panels{grid-template-columns:minmax(0,1fr)}}@media(max-width:760px){#views,footer>div{grid-template-columns:minmax(0,1fr)}.view{height:460px}}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,p{margin:0}h1{font-weight:600;font-size:clamp(32px,3.3vw,46px);line-height:1.05;letter-spacing:-.02em}h2{font-weight:600;font-size:22px;line-height:1.2}
+i.sp{font-style:normal}footer i.sp{font-style:italic}
+header{padding:24px var(--side) 20px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}header>div:first-child{display:contents}#sub{order:3;flex:1 0 100%}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.row label{display:flex;gap:8px;align-items:center;min-height:44px}
+button,select{font:500 15px Archivo,system-ui,sans-serif;min-height:44px;border-radius:8px;border:1px solid #6b7177;padding:0 14px;background:none;color:inherit;cursor:pointer}
+select{width:100%;padding:0 6px;font-size:16px}option{color:var(--ink);background:#212427}button:disabled{opacity:.45;cursor:default}
+button:hover{text-decoration:underline;text-underline-offset:3px}
+[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+input{accent-color:var(--ink)}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+[hidden]{display:none!important}#picks{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end}.seg{display:grid;grid-template-columns:repeat(3,auto);gap:4px 0;align-items:stretch}#lang{grid-template-columns:repeat(2,auto)}.seg b{grid-column:1/-1;font-weight:500;font-size:14px}.seg button{border-radius:0}.seg button:first-of-type{border-radius:8px 0 0 8px}.seg button:last-of-type{border-radius:0 8px 8px 0}.seg button+button{margin-left:-1px}
+#views{padding-inline:var(--side);gap:20px 28px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:minmax(380px,57vh) auto}
+.view{position:relative;overflow:hidden;border-radius:18px}#stage{grid-row:1/3;background:#212427}#net{background:#050607;color:#fff}
+.view canvas{position:absolute;inset:0;width:100%!important;height:100%!important;touch-action:none;cursor:grab}
+.cap{position:absolute;left:22px;right:124px;top:20px;pointer-events:none;font-size:18px;line-height:1.3;text-shadow:0 1px 4px #000}
+#now{display:block;font-weight:600;font-size:24px;line-height:1.3;min-height:31px}#who{font-size:14px;display:block;color:#d5d3d8}
+.grow{position:absolute;right:18px;top:18px;border-radius:8px;z-index:3;background:#212427d9}
+#tools{display:grid;gap:14px;align-content:start}#tools .row{gap:8px}#tools button{font-size:13px;padding:0 10px}
+@media(pointer:fine){#tools button{min-height:34px}}
+#views .view.big{position:fixed;inset:0;z-index:20;height:100vh;height:100dvh;border-radius:0}.bigany{overflow:hidden}.bignet #tools{position:fixed;left:0;right:0;bottom:0;z-index:21;background:#050607;padding:14px 22px 18px;max-height:40vh;overflow:auto}
+#say.end{font-size:26px;font-weight:600;line-height:1.2}#hint{margin-top:6px;font-size:16px;color:#ffe9c9}
+#dock{position:absolute;left:18px;right:18px;bottom:16px;z-index:2;display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;pointer-events:none}#dock button{pointer-events:auto;background:#212427e6}#dock #go{background:var(--eye);border-color:var(--eye);color:#fff}
+#score{display:flex;flex-wrap:wrap;gap:6px}#score span{display:flex;gap:7px;align-items:center;padding:4px 10px;border-radius:8px;background:#17191bd9;font-size:14px}#score span::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c)}#score b{font-size:18px;font-variant-numeric:tabular-nums}#score .on{background:var(--ink);color:var(--page)}
+dialog{border:1px solid var(--rule);border-radius:18px;background:var(--page);color:var(--ink);padding:32px;width:min(920px,calc(100vw - 32px));max-height:calc(100dvh - 32px);overflow:auto}dialog::backdrop{background:#000a}dialog ol{list-style:none;margin:24px 0 28px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}dialog svg{display:block;width:100%;height:auto;margin-bottom:14px}dialog h3{margin:0 0 6px;font-size:18px}#play{background:var(--eye);border-color:var(--eye);color:#fff}
+@media(max-width:700px){dialog{padding:22px}dialog ol{grid-template-columns:minmax(0,1fr);gap:20px}dialog svg{max-width:260px}}
+#pits button{position:absolute;transform:translate(-50%,-50%);border-radius:50%;border:3px solid var(--ink);background:#fff3;padding:0;min-height:0;width:44px;height:44px}#pits button:hover{background:#fff8}
+#seats{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:20px;padding:44px var(--side) 0}
+.seat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;align-content:start;padding:20px 22px 22px;border:1px solid var(--rule);border-radius:12px}
+.seat.on{background:#2a2e32}
+.seat .nm{font-weight:600;font-size:19px;line-height:1.3}.seat .nm::before{content:"";display:inline-block;width:.6em;height:.6em;border-radius:50%;background:var(--c);margin-right:.35em}
+.seat b{font-weight:600;font-size:52px;line-height:1;grid-column:2;grid-row:1/3;text-align:right;font-variant-numeric:tabular-nums}.seat .pt{font-size:15px}.seat select,.seat .eye{margin-top:12px}
+#seats:has(.seat:nth-child(4)) :is(select,.eye){grid-column:1/-1}#seats:has(.seat:nth-child(4)) .nm{font-size:16px}
+#match{padding:32px var(--side) 48px;display:flex;flex-wrap:wrap;gap:18px 44px;align-items:center}#setno{font-weight:600;font-size:22px}#new{background:var(--eye);border-color:var(--eye);color:#fff}
+#live{border-top:1px solid var(--rule);padding:48px var(--side) 56px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2.2fr);gap:44px 64px}#live section{display:grid;gap:20px;align-content:start}#live .row{justify-content:space-between}
+#num{font-variant-numeric:tabular-nums}#raster{display:block;width:100%;height:212px}#opts{min-height:190px;display:grid;gap:10px;align-content:start}
+.opt{display:grid;grid-template-columns:44px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:15px;line-height:24px}.opt i{display:block;height:16px;background:#6b7177}.opt.best{font-weight:700}.opt.best i{background:var(--ink)}.opt span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+footer{border-top:1px solid var(--rule);padding:28px var(--side) 72px}footer a{color:inherit}
+footer section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3.2fr);gap:20px 64px;padding-block:48px}footer section+section{border-top:1px solid var(--rule)}
+footer section.meet{display:block}footer section.meet>div{columns:auto}footer .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(206px,1fr));gap:36px 22px;margin:24px 0 32px}.meet p{margin-bottom:8px}.meet .moves{max-width:70ch}
+.meet figure{margin:0 0 10px;position:relative}.meet canvas,.meet img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:12px;background:#2a2e32;object-fit:cover}.meet figcaption{position:absolute;left:8px;bottom:8px;padding:1px 8px;border-radius:6px;background:#17191bd9;font-size:13px}
+.meet .ph{touch-action:pan-y}.meet .ph button{position:absolute;top:50%;transform:translateY(-50%);width:44px;min-width:0;height:44px;padding:0;border:0;background:none;display:grid;place-items:center}.meet .ph button::before{content:"";width:32px;height:32px;border-radius:50%;background:#17191bd9;grid-area:1/1}.meet .ph button:hover::before{background:#000}.meet .ph button svg{grid-area:1/1;position:relative;width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.meet .prev{left:2px}.meet .next{right:2px}
+.meet h3{margin:14px 0 8px;font-size:18px;line-height:1.3}.meet h3 span{display:block;font-weight:400;font-size:15px;color:#c9c6bd}.meet article h3::before{content:"";display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--c);margin-right:8px}.meet .src{font-size:14px;color:#c9c6bd}
+footer section>div{columns:2 340px;column-gap:64px}footer section>div>*{break-inside:avoid;margin-bottom:18px}
+.bar{display:grid;grid-template-columns:76px minmax(0,1fr) 44px;gap:10px;align-items:center;margin-bottom:6px}.bar div{position:relative;height:24px;background:#2a2e32}.bar div i{display:block;height:100%;background:var(--ink)}.bar div u{position:absolute;top:0;bottom:0;width:5px;margin-left:-2px;background:var(--eye);outline:1.5px solid var(--page)}
+@media(max-width:860px){#views{display:flex;flex-direction:column}#stage,#net{height:min(74vh,480px);flex:none}#live,footer section{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){header{padding-block:24px}#table{width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}#lang{flex:1}#table button{padding:6px;font-size:14px;line-height:1.2;flex:1 1 0}}
 </style></head><body>
-<header><h1>Fly mancala</h1><p>Drosophilid flies at a banana slice, each with its own network on real fly brain wiring.</p></header>
+<header><div><h1>Drosophila mancalae</h1><p id="sub">Drosophilid flies at a banana slice, each with its own network on real fly brain wiring.</p></div><div id="picks"><button id="guideb" data-tr="Nasıl oynanır">How to play</button><div class="seg" id="lang" role="group" aria-label="Language, Dil"><b data-tr="Dil">Language</b><button data-g="en" lang="en" aria-label="English">EN</button><button data-g="tr" lang="tr" aria-label="Türkçe">TR</button></div><div class="seg" id="table" role="group" aria-label="Board layout" data-tra="Tahta"><b data-tr="Tahta">Board layout</b></div></div></header>
 <main>
 <div id="views">
-<div class="view" id="stage"><canvas id="c" role="img" aria-label="3D banana slice mancala board with flies"></canvas><div id="pits"></div><div class="cap" id="say" aria-live="polite"></div></div>
-<div class="view" id="net"><canvas id="brain" role="img" aria-label="3D view of real fruit fly neurons; the ones firing for the current move glow"></canvas><div class="cap"><span id="bt">Fly brain</span><span id="now"></span><span id="who">Loading 18 MB of real neurons…</span></div></div>
+<div class="view" id="stage"><canvas id="c" role="img" aria-label="3D banana slice mancala board with flies"></canvas><div id="pits"></div><div class="cap"><div id="say" aria-live="polite"></div><div id="hint" aria-live="polite"></div></div><div id="dock"><div id="score"></div><div class="row"><button id="ask" hidden data-tr="Sinek ne oynardı?">What would a fly do?</button><button id="go" hidden></button></div></div><button class="grow" aria-expanded="false">Expand</button></div>
+<div class="view" id="net"><canvas id="brain" role="img" aria-label="3D view of real fruit fly neurons; the ones firing for the current move glow" data-tra="Gerçek meyve sineği nöronlarının 3B görünümü; o anki hamlede ateşlenenler parlar"></canvas><div class="cap"><span id="bt">Fly brain</span><span id="now"></span><span id="who">Loading 18 MB of real neurons…</span></div><button class="grow" aria-expanded="false">Expand</button></div>
+<div id="tools"><div class="row" id="views3" role="group" aria-label="Brain view" data-tra="Beyin görünümü"><button data-v="follow" aria-pressed="true" data-tr="Oynayanı izle">Follow the player</button><button data-v="whole" aria-pressed="true" data-tr="Bütün beyin">Whole brain</button><button data-v="learn" data-tr="Öğrenme merkezleri">Learning centres</button><button data-v="angled" data-tr="Çapraz">Angled</button><button data-v="front" aria-pressed="true" data-tr="Ön">Front</button><button data-v="side" data-tr="Yan">Side</button><button data-v="top" data-tr="Üst">Top</button></div><div class="row" id="layers" role="group" aria-label="Neurons shown" data-tra="Gösterilen nöronlar"></div></div>
 </div>
-<div id="tools"><div class="row" id="views3" role="group" aria-label="Brain view"><button data-v="follow" aria-pressed="true">Follow the player</button><button data-v="whole" aria-pressed="true">Whole brain</button><button data-v="learn">Learning centres</button><button data-v="angled">Angled</button><button data-v="front" aria-pressed="true">Front</button><button data-v="side">Side</button><button data-v="top">Top</button></div><div class="row" id="layers" role="group" aria-label="Neurons shown"></div></div>
-<div id="live"><div><div class="row"><b>Spikes, live</b><span id="num"></span><button id="slow" aria-pressed="false">Slow motion</button></div><canvas id="raster" role="img" aria-label="Scrolling chart in which every dot is one spike of one neuron"></canvas></div></div>
-<div id="panels">
-<div class="box" style="align-content:start"><h2>At the board</h2><div id="seats"></div></div>
-<div class="box" style="align-content:start"><h2>Weighing the pits</h2><div id="opts"></div></div>
-<div class="box" style="align-content:start"><h2>Game</h2><div class="row" id="count" role="group" aria-label="Number of players"></div>
-<div class="row"><button id="new">New game</button><button id="pause">Pause</button><button id="undo">Undo</button><button id="buzz" aria-pressed="false">Buzz</button></div>
-<div class="row"><label><input type="checkbox" id="extra"> Extra turn when the last seed lands in your own bowl</label></div>
-<div class="row"><label for="speed">Speed</label><input type="range" id="speed" min="1" max="8" step="0.5" value="1"></div></div>
-</div></main>
-<footer><div>
-<section><h2>How to play</h2><p>Pick one of your six pits. One seed stays behind and the rest are dropped one by one, anticlockwise. A single seed moves to the next pit. You pass your own bowl but skip everyone else's.</p><p>If your last seed makes an even number in someone else's pit, you take them all. The game ends when the player to move has no seeds left in their pits. Everyone then keeps what is on their own side.</p></section>
-<section><h2>What you see in the brain</h2><p>This is a whole fruit fly brain seen from the front, with both halves. The lines are real neurons traced from one male <i class="sp">Drosophila melanogaster</i>. It shows 6,775 of the brain's many tens of thousands of neurons, without their finest twigs. Click a fly to see its own network. While it waits for its turn, you see it imagine its own moves. Drag to turn, scroll to zoom, and click a neuron to see its type and ID.</p><p>Grey neurons are quiet. A neuron flashes in the colour of the fly you are watching when it spikes, then cools back to grey, and each dot in the chart is one spike.</p><p>Every thought is one wave. Inputs carry what the fly senses on the board to the 4,064 Kenyon cells of both learning centres, where about 5% fire. Their signal goes to the output neurons, then to the next neurons, and last to neurons that carry commands down to the body. Pause freezes the moment.</p></section>
-<section><h2>What is real and what is not</h2><p>The shapes are real, and so are the connections along the whole path. Which input stands for which board sense is made up, because no fly has seen a mancala board.</p><p>The move is chosen by one learned sum over the Kenyon cells, trained by self-play. What happens after them on screen follows real connections but does not affect the move. It leaves out that some neurons calm others down instead of exciting them. Spike times are simulated and slowed down, not recorded from a fly. "Other neurons" are there for shape and never light up.</p><p>Data: Male CNS v1.0, <a href="https://doi.org/10.1016/j.cell.2026.08.015">Berg et al. 2026</a>, Janelia FlyEM and partners, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: a subset of neurons, simplified shapes.</p></section>
-<section><h2>Does the training help?</h2><p>Share of games won by one trained fly against greedy flies, which only grab the most seeds now. The white marker shows pure luck.</p><div id="bars"></div><p id="barnote"></p></section>
-<section><h2>Who can sit down</h2><p><b>You</b> choose a pit by clicking it. <b>Trained fly</b> weighs seeds now against what it expects later. <b>Greedy fly</b> only looks at seeds now. <b>Newborn fly</b> picks at random.</p><p>All five species belong to the family Drosophilidae: <i class="sp">Drosophila melanogaster</i>, <i class="sp">D. suzukii</i> (spotted wings), <i class="sp">D. virilis</i>, <i class="sp">Zaprionus indianus</i> (white stripes) and <i class="sp">D. hydei</i>. The neurons on screen are always from <i class="sp">D. melanogaster</i>. Every fly uses the same scanned neurons, but each has its own links from board senses to inputs and its own training, so different cells fire and they judge moves differently.</p></section>
-</div></footer>
+<div id="seats"></div>
+<div id="match"><p id="setno"></p><div class="row"><button id="next" hidden data-tr="Sonraki set">Next set</button><button id="new" data-tr="Yeni maç">New match</button><button id="pause">Pause</button><button id="undo" data-tr="Geri al">Undo</button><button id="buzz" aria-pressed="false" data-tr="Vızıltı">Buzz</button></div><div class="row" id="count" role="group" aria-label="Number of players" data-tra="Oyuncu sayısı"></div><div class="row"><label for="speed" data-tr="Hız">Speed</label><input type="range" id="speed" min="1" max="8" step="0.5" value="1"></div></div>
+<div id="live"><section><h2 data-tr="Kuyuları tartıyor">Weighing the pits</h2><div id="opts"></div></section><section><div class="row"><h2 data-tr="Canlı sinyaller">Spikes, live</h2><span id="num"></span><button id="slow" aria-pressed="false" data-tr="Ağır çekim">Slow motion</button></div><canvas id="raster" role="img" aria-label="Scrolling chart in which every dot is one spike of one neuron" data-tra="Her noktası bir nöronun tek bir sinyali olan akan grafik"></canvas></section></div>
+</main>
+<footer data-l="en">
+<section><h2>How to play</h2><div><p>This is classic Turkish Mangala: six pits and one treasury each, four larvae in every pit. Whoever has the most larvae in their treasury wins the set. The first player is drawn by lot.</p><p><b>Sowing.</b> Take a pit of yours, leave one larva in it and drop the rest one by one, anticlockwise. A single larva just moves to the next pit. Skip other treasuries. If your last larva lands in your own treasury, you play again.</p><p><b>Making it even.</b> If your last larva makes the number in a rival's pit even, you take that pit.</p><p><b>Empty pit.</b> If your last larva lands in an empty pit of your own and the pit opposite has larvae, you take both.</p><p><b>The end.</b> As soon as one player's pits are all empty, the set ends. That player also takes every larva left in the others' pits.</p><p><b>Match.</b> Five sets. A set is worth 1 point, and equal treasuries share it.</p><p>The classic game is for two. With 3 to 5 players the same rules apply, and the opposite pit is the one straight across the board.</p></div></section>
+<section><h2>What you see in the brain</h2><div><p>This is a whole fruit fly brain seen from the front, with both halves. The lines are real neurons traced from one male <i class="sp">Drosophila melanogaster</i>. It shows 6,775 of the brain's many tens of thousands of neurons, without their finest twigs. Click a fly to see its own network. While it waits for its turn, you see it imagine its own moves. Drag to turn, scroll to zoom, and click a neuron to see its type and ID.</p><p>Grey neurons are quiet. A neuron flashes in the colour of the fly you are watching when it spikes, then cools back to grey, and each dot in the chart is one spike.</p><p>Every thought is one wave. Inputs carry what the fly senses on the board to the 4,064 Kenyon cells of both learning centres, where about 5% fire. Their signal goes to the output neurons, then to the next neurons, and last to neurons that carry commands down to the body. Pause freezes the moment.</p></div></section>
+<section><h2>What is real and what is not</h2><div><p>The shapes are real, and so are the connections along the whole path. Which input stands for which board sense is made up, because no fly has seen a mancala board.</p><p>Every board is judged by one learned sum over the Kenyon cells, trained by self-play. To choose, a fly searches several turns ahead and its network judges the boards at the end. That search is ordinary code, not something found in the scanned brain. What happens after them on screen follows real connections but does not affect the move. It leaves out that some neurons calm others down instead of exciting them. Spike times are simulated and slowed down, not recorded from a fly. "Other neurons" are there for shape and never light up.</p><p>Data: Male CNS v1.0, <a href="https://doi.org/10.1016/j.cell.2026.08.015">Berg et al. 2026</a>, Janelia FlyEM and partners, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Changes: a subset of neurons, simplified shapes.</p></div></section>
+<section><h2>Does the training help?</h2><div><p>Share of sets won by one trained fly against greedy flies, which only grab the most larvae now. The red marker shows pure luck.</p><div class="bars"></div><p class="barnote"></p></div></section>
+<section><h2>Who can sit down</h2><div><p><b>You</b> choose a pit by clicking it. <b>Trained fly</b> thinks several turns ahead: chances to play again, how rivals will answer, and what it can do after that. <b>Greedy fly</b> only looks at larvae now. <b>Newborn fly</b> picks at random.</p><p>All five species belong to the family Drosophilidae: <i class="sp">Drosophila melanogaster</i>, <i class="sp">D. suzukii</i> (spotted wings), <i class="sp">D. virilis</i>, <i class="sp">Zaprionus indianus</i> (white stripes) and <i class="sp">D. hydei</i>. The neurons on screen are always from <i class="sp">D. melanogaster</i>. Every fly uses the same scanned neurons, but each has its own links from board senses to inputs and its own training, so different cells fire and they judge moves differently.</p></div></section>
+<section class="meet" id="flies0"><h2>Meet the flies</h2><div class="cards"><article style="--c:#d8703f"><figure><canvas data-fly="1" role="img" aria-label="Our 3D model: melanogaster"></canvas><figcaption>Our 3D model</figcaption></figure><figure class="ph" data-k="melanogaster"><img src="photos/melanogaster.jpg" width="600" height="450" loading="lazy" alt="A real melanogaster fly"><figcaption>The real one</figcaption></figure><h3>D. melanogaster<span>the common fruit fly</span></h3><p>About 2.5 mm long. It came from Africa and now lives on every inhabited continent, often in kitchens, near rotting fruit and anything fermenting. In 1947 it became the first animal launched into space, and six Nobel Prizes had gone to work on it by 2017. A courting male holds one wing out and vibrates it.</p><p class="src">Sources: <a href="https://en.wikipedia.org/wiki/Drosophila_melanogaster">Wikipedia</a>, <a href="https://doi.org/10.7554/eLife.06793">eLife 2015</a></p><p class="src credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Drosophila_melanogaster_53362116.jpg">Alexis</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, edited</p></article><article style="--c:#d9b13b"><figure><canvas data-fly="2" role="img" aria-label="Our 3D model: suzukii"></canvas><figcaption>Our 3D model</figcaption></figure><figure class="ph" data-k="suzukii"><img src="photos/suzukii.jpg" width="600" height="450" loading="lazy" alt="A real suzukii fly (male and female)"><figcaption>The real one (male and female)</figcaption></figure><h3>D. suzukii<span>the spotted wing drosophila</span></h3><p>About 2 to 3.5 mm long, from East Asia. Most males have a dark spot near the tip of each wing. The female has a saw-like egg-laying organ and lays into ripening fruit instead of rotten fruit, so it is a serious pest of cherries and berries. It was first found in the mainland United States in 2008.</p><p class="src">Sources: <a href="https://en.wikipedia.org/wiki/Drosophila_suzukii">Wikipedia</a>, <a href="https://extension.psu.edu/spotted-wing-drosophila-part-1-overview-and-identification">Penn State</a>, <a href="https://fruit.cornell.edu/pests/swd/identification">Cornell</a></p><p class="src credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:DrosophilasuzukiiphotoMcEvey.jpg">Shane F. McEvey, Australian Museum</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, edited</p></article><article style="--c:#5d8fc2"><figure><canvas data-fly="3" role="img" aria-label="Our 3D model: virilis"></canvas><figcaption>Our 3D model</figcaption></figure><figure class="ph" data-k="virilis"><img src="photos/virilis.jpg" width="600" height="450" loading="lazy" alt="A real virilis fly"><figcaption>The real one</figcaption></figure><h3>D. virilis<span>the big one</span></h3><p>Roughly twice the size of <i class="sp">D. melanogaster</i>, with a longer life cycle. It is found around the world, probably because people moved it. Its genome is the largest estimated for any <i class="sp">Drosophila</i>, up to about 389 million letters. It was one of 12 fly genomes read for a big comparison.</p><p class="src">Sources: <a href="https://en.wikipedia.org/wiki/Drosophila_virilis">Wikipedia</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7849990">Mol. Biol. Evol. 2020</a></p><p class="src credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Dvir_1-2.jpg">MA Hanson</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, edited</p></article><article style="--c:#b78cf0"><figure><canvas data-fly="4" role="img" aria-label="Our 3D model: indianus"></canvas><figcaption>Our 3D model</figcaption></figure><figure class="ph" data-k="indianus"><img src="photos/indianus.jpg" width="600" height="450" loading="lazy" alt="A real indianus fly"><figcaption>The real one</figcaption></figure><h3>Z. indianus<span>the African fig fly</span></h3><p>White stripes edged with black run over its head and back. It probably comes from central Africa, although it was first described from India. It reached Brazil by 1999, where over 40% of the fig crop in one region was lost, and Florida in 2005.</p><p class="src">Sources: <a href="https://en.wikipedia.org/wiki/Zaprionus_indianus">Wikipedia</a>, <a href="https://hort.extension.wisc.edu/articles/african-fig-fly/">University of Wisconsin</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4684677">PMC4684677</a></p><p class="src credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Zaprionus_indianus_-_Katja_Schulz_-_164140857.jpeg">Katja Schulz</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, edited</p></article><article style="--c:#7fa46a"><figure><canvas data-fly="5" role="img" aria-label="Our 3D model: hydei"></canvas><figcaption>Our 3D model</figcaption></figure><figure class="ph" data-k="hydei"><img src="photos/hydei.jpg" width="600" height="450" loading="lazy" alt="A real hydei fly"><figcaption>The real one</figcaption></figure><h3>D. hydei<span>the compost fly</span></h3><p>Large, with a mottled back, and common on compost heaps worldwide. Its sperm is about 23 mm long, roughly ten times the length of the male. Pet owners know it too: it is sold as food for small animals, in some flightless varieties.</p><p class="src">Sources: <a href="https://en.wikipedia.org/wiki/Drosophila_hydei">Wikipedia</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC44795">PNAS 1995</a></p><p class="src credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Drosophila_hydei_330459123.jpg">Grey Smith</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, edited</p></article></div><div class="moves"><h3>How they move</h3><p>Waiting flies rub their front legs together and sweep them over the head. Real fruit flies do this to clean off dust. The winner's dance, with one wing held out, is how males court.</p><p class="src">Sources: <a href="https://doi.org/10.7554/eLife.02951">Seeds et al., eLife 2014</a>, <a href="https://en.wikipedia.org/wiki/Drosophila_melanogaster">Wikipedia</a></p></div></section>
+</footer>
+<footer data-l="tr" lang="tr" hidden>
+<section><h2>Nasıl oynanır</h2><div><p>Bu klasik Türk Mangalası: herkesin altı kuyusu ve bir hazinesi, her kuyuda dört larva var. Hazinesinde en çok larva olan seti kazanır. İlk oyuncu kurayla belirlenir.</p><p><b>Dağıtma.</b> Kendi kuyularından birini seç, bir larvayı yerinde bırak, kalanları saat yönünün tersine birer birer dağıt. Tek larva varsa yandaki kuyuya geçer. Rakip hazineleri atla. Son larva kendi hazinene düşerse tekrar oynarsın.</p><p><b>Çift yapma.</b> Son larva rakip kuyudaki sayıyı çift yaparsa o kuyudakilerin hepsini alırsın.</p><p><b>Boş kuyu.</b> Son larva kendi boş kuyuna düşerse ve karşısındaki kuyu doluysa ikisini de alırsın.</p><p><b>Bitiş.</b> Bir oyuncunun kuyuları tamamen boşalınca set biter. O oyuncu rakip kuyularda kalan bütün larvaları da alır.</p><p><b>Maç.</b> Beş set oynanır. Her set 1 puandır, hazineler eşitse puan paylaşılır.</p><p>Klasik oyun iki kişiliktir. 3-5 oyuncuda da aynı kurallar geçerlidir; karşı kuyu, tahtanın tam karşısındaki kuyudur.</p></div></section>
+<section><h2>Beyinde ne görüyorsun</h2><div><p>Bu, önden görünen, iki yarısıyla bütün bir meyve sineği beyni. Çizgiler, tek bir erkek <i class="sp">Drosophila melanogaster</i> sineğinden çıkarılmış gerçek nöronlar. Beyindeki on binlerce nörondan 6.775 tanesi, en ince dalları olmadan gösteriliyor. Kendi ağını görmek için bir sineğe tıkla. Sırasını beklerken kendi hamlelerini hayal ettiğini görürsün. Döndürmek için sürükle, yakınlaşmak için kaydır, türünü ve numarasını görmek için bir nörona tıkla.</p><p>Gri nöronlar sessizdir. Bir nöron sinyal verince izlediğin sineğin renginde parlar, sonra yeniden griye döner. Grafikteki her nokta bir sinyaldir.</p><p>Her düşünce bir dalgadır. Girişler, sineğin tahtada algıladıklarını iki öğrenme merkezindeki 4.064 Kenyon hücresine taşır ve bunların yaklaşık %5'i ateşlenir. Sinyal önce çıkış nöronlarına, sonra sonraki nöronlara, en son da bedene komut taşıyan nöronlara gider. Duraklat düğmesi o anı dondurur.</p></div></section>
+<section><h2>Ne gerçek, ne değil</h2><div><p>Şekiller gerçek, yol boyunca bütün bağlantılar da öyle. Hangi girişin tahtadaki hangi bilgiyi taşıdığı ise uydurma, çünkü hiçbir sinek mangala tahtası görmedi.</p><p>Her tahta, Kenyon hücreleri üzerinden öğrenilmiş tek bir toplamla değerlendirilir; bu toplam, sineklerin kendi kendine oynamasıyla eğitildi. Sinek hamlesini seçerken birkaç tur ileriyi arar ve sondaki tahtaları ağı değerlendirir. Bu arama sıradan bir koddur, taranan beyinde bulunan bir şey değildir. Ekranda bundan sonra olanlar gerçek bağlantıları izler ama hamleyi etkilemez. Bazı nöronların diğerlerini uyarmak yerine susturduğu hesaba katılmaz. Sinyal zamanları bir sinekten kaydedilmedi; simüle edildi ve yavaşlatıldı. "Diğer nöronlar" sadece şekil için oradadır, hiç yanmaz.</p><p>Veri: Male CNS v1.0, <a href="https://doi.org/10.1016/j.cell.2026.08.015">Berg ve ark. 2026</a>, Janelia FlyEM ve ortakları, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Değişiklikler: nöronların bir bölümü, sadeleştirilmiş şekiller.</p></div></section>
+<section><h2>Eğitim işe yarıyor mu?</h2><div><p>Tek bir eğitimli sineğin, sadece o an en çok larvayı kapan açgözlü sineklere karşı kazandığı setlerin oranı. Kırmızı işaret saf şansı gösterir.</p><div class="bars"></div><p class="barnote"></p></div></section>
+<section><h2>Kimler oturabilir</h2><div><p><b>Sen</b>, bir kuyuya tıklayarak oynarsın. <b>Eğitimli sinek</b> birkaç tur ilerisini düşünür: tekrar oynama şansını, rakiplerin cevabını ve sonrasında ne yapabileceğini. <b>Açgözlü sinek</b> sadece o anki larvalara bakar. <b>Yeni doğmuş sinek</b> rastgele seçer.</p><p>Beş türün hepsi Drosophilidae ailesinden: <i class="sp">Drosophila melanogaster</i>, <i class="sp">D. suzukii</i> (benekli kanatlar), <i class="sp">D. virilis</i>, <i class="sp">Zaprionus indianus</i> (beyaz çizgiler) ve <i class="sp">D. hydei</i>. Ekrandaki nöronlar her zaman <i class="sp">D. melanogaster</i> türündendir. Bütün sinekler aynı taranmış nöronları kullanır, ama her birinin tahta algısından girişlere giden kendi bağlantıları ve kendi eğitimi vardır. Bu yüzden farklı hücreler ateşlenir ve hamleleri farklı değerlendirirler.</p></div></section>
+<section class="meet" id="flies1"><h2>Sinekleri tanı</h2><div class="cards"><article style="--c:#d8703f"><figure><canvas data-fly="1" role="img" aria-label="Bizim 3B modelimiz: melanogaster"></canvas><figcaption>Bizim 3B modelimiz</figcaption></figure><figure class="ph" data-k="melanogaster"><img src="photos/melanogaster.jpg" width="600" height="450" loading="lazy" alt="Gerçek melanogaster sineği"><figcaption>Gerçeği</figcaption></figure><h3>D. melanogaster<span>sirke sineği</span></h3><p>Yaklaşık 2,5 mm uzunluğunda. Kökeni Afrika, bugün insanların yaşadığı bütün kıtalarda, çoğu zaman mutfaklarda, çürüyen meyvelerin ve mayalanan şeylerin yanında yaşıyor. 1947'de uzaya fırlatılan ilk hayvan oldu. 2017'ye kadar onunla yapılan çalışmalara altı Nobel Ödülü verildi. Kur yapan erkek bir kanadını yana açıp titretir.</p><p class="src">Kaynaklar: <a href="https://en.wikipedia.org/wiki/Drosophila_melanogaster">Wikipedia</a>, <a href="https://doi.org/10.7554/eLife.06793">eLife 2015</a></p><p class="src credit">Fotoğraf: <a href="https://commons.wikimedia.org/wiki/File:Drosophila_melanogaster_53362116.jpg">Alexis</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, düzenlendi</p></article><article style="--c:#d9b13b"><figure><canvas data-fly="2" role="img" aria-label="Bizim 3B modelimiz: suzukii"></canvas><figcaption>Bizim 3B modelimiz</figcaption></figure><figure class="ph" data-k="suzukii"><img src="photos/suzukii.jpg" width="600" height="450" loading="lazy" alt="Gerçek suzukii sineği (erkek ve dişi)"><figcaption>Gerçeği (erkek ve dişi)</figcaption></figure><h3>D. suzukii<span>benekli kanatlı sirke sineği</span></h3><p>Yaklaşık 2-3,5 mm uzunluğunda, Doğu Asya kökenli. Erkeklerin çoğunda her kanadın ucuna yakın koyu bir benek vardır. Dişinin testere gibi bir yumurtlama borusu vardır ve çürük meyve yerine olgunlaşan meyveye yumurtlar. Bu yüzden kiraz ve orman meyveleri için ciddi bir zararlıdır. ABD ana karasında ilk kez 2008'de görüldü.</p><p class="src">Kaynaklar: <a href="https://en.wikipedia.org/wiki/Drosophila_suzukii">Wikipedia</a>, <a href="https://extension.psu.edu/spotted-wing-drosophila-part-1-overview-and-identification">Penn State</a>, <a href="https://fruit.cornell.edu/pests/swd/identification">Cornell</a></p><p class="src credit">Fotoğraf: <a href="https://commons.wikimedia.org/wiki/File:DrosophilasuzukiiphotoMcEvey.jpg">Shane F. McEvey, Australian Museum</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, düzenlendi</p></article><article style="--c:#5d8fc2"><figure><canvas data-fly="3" role="img" aria-label="Bizim 3B modelimiz: virilis"></canvas><figcaption>Bizim 3B modelimiz</figcaption></figure><figure class="ph" data-k="virilis"><img src="photos/virilis.jpg" width="600" height="450" loading="lazy" alt="Gerçek virilis sineği"><figcaption>Gerçeği</figcaption></figure><h3>D. virilis<span>büyük olan</span></h3><p><i class="sp">D. melanogaster</i> türünün yaklaşık iki katı büyüklüğünde ve yaşam döngüsü daha uzun. Muhtemelen insanlar taşıdığı için dünyanın her yerinde bulunuyor. Genomu, tahminlere göre <i class="sp">Drosophila</i> türleri içinde en büyüğü: yaklaşık 389 milyon harfe kadar. Büyük bir karşılaştırma için genomu okunan 12 sinek türünden biri.</p><p class="src">Kaynaklar: <a href="https://en.wikipedia.org/wiki/Drosophila_virilis">Wikipedia</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC7849990">Mol. Biol. Evol. 2020</a></p><p class="src credit">Fotoğraf: <a href="https://commons.wikimedia.org/wiki/File:Dvir_1-2.jpg">MA Hanson</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, düzenlendi</p></article><article style="--c:#b78cf0"><figure><canvas data-fly="4" role="img" aria-label="Bizim 3B modelimiz: indianus"></canvas><figcaption>Bizim 3B modelimiz</figcaption></figure><figure class="ph" data-k="indianus"><img src="photos/indianus.jpg" width="600" height="450" loading="lazy" alt="Gerçek indianus sineği"><figcaption>Gerçeği</figcaption></figure><h3>Z. indianus<span>Afrika incir sineği</span></h3><p>Başından sırtına siyah kenarlı beyaz çizgiler uzanır. İlk kez Hindistan'dan tanımlandı ama kökeninin Orta Afrika olduğu düşünülüyor. 1999'da Brezilya'nın bir bölgesinde incir ürününün %40'ından fazlası onun yüzünden kaybedildi, 2005'te Florida'da görüldü.</p><p class="src">Kaynaklar: <a href="https://en.wikipedia.org/wiki/Zaprionus_indianus">Wikipedia</a>, <a href="https://hort.extension.wisc.edu/articles/african-fig-fly/">University of Wisconsin</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC4684677">PMC4684677</a></p><p class="src credit">Fotoğraf: <a href="https://commons.wikimedia.org/wiki/File:Zaprionus_indianus_-_Katja_Schulz_-_164140857.jpeg">Katja Schulz</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, düzenlendi</p></article><article style="--c:#7fa46a"><figure><canvas data-fly="5" role="img" aria-label="Bizim 3B modelimiz: hydei"></canvas><figcaption>Bizim 3B modelimiz</figcaption></figure><figure class="ph" data-k="hydei"><img src="photos/hydei.jpg" width="600" height="450" loading="lazy" alt="Gerçek hydei sineği"><figcaption>Gerçeği</figcaption></figure><h3>D. hydei<span>kompost sineği</span></h3><p>İri, sırtı benekli ve dünyanın her yerinde kompost yığınlarında yaygın. Spermi yaklaşık 23 mm uzunluğunda, yani erkeğin boyunun yaklaşık on katı. Evcil hayvan besleyenler de onu tanır: küçük hayvanlara yem olarak satılır, bazı çeşitleri uçamaz.</p><p class="src">Kaynaklar: <a href="https://en.wikipedia.org/wiki/Drosophila_hydei">Wikipedia</a>, <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC44795">PNAS 1995</a></p><p class="src credit">Fotoğraf: <a href="https://commons.wikimedia.org/wiki/File:Drosophila_hydei_330459123.jpg">Grey Smith</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, düzenlendi</p></article></div><div class="moves"><h3>Nasıl hareket ediyorlar</h3><p>Bekleyen sinekler ön bacaklarını birbirine sürter ve başlarının üzerinden geçirir. Gerçek meyve sinekleri de tozdan böyle temizlenir. Kazananın bir kanadını açarak yaptığı dans, erkeklerin kur yapma şeklidir.</p><p class="src">Kaynaklar: <a href="https://doi.org/10.7554/eLife.02951">Seeds et al., eLife 2014</a>, <a href="https://en.wikipedia.org/wiki/Drosophila_melanogaster">Wikipedia</a></p></div></section>
+</footer>
+<dialog id="guide" aria-labelledby="gh"><h2 id="gh" data-tr="Üç adımda Mangala">Mangala in three steps</h2><ol id="steps"></ol><div class="row"><button id="play" data-tr="Bir sineğe karşı oyna">Play against a fly</button><button id="watch" data-tr="Sinekleri izle">Watch the flies</button></div></dialog>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script><script src="wiring.js"></script>
 <script>
 const makeConfig=(()=>{const module={exports:{}};
@@ -82,16 +100,17 @@ const FLY=[
  {n:'D. virilis',c:'#5d8fc2',body:'#5b4a3c',band:'#241a13',eye:'#7d0f12',size:1.16},
  {n:'Z. indianus',c:'#b78cf0',body:'#a4521f',band:'#6b3112',eye:'#8c1712',size:1.02,stripes:1},
  {n:'D. hydei',c:'#7fa46a',body:'#6e5138',band:'#1f140c',eye:'#5e0d0f',size:1.12,mottle:1}];
-const KINDS={you:'You',trained:'Trained fly',greedy:'Greedy fly',random:'Newborn fly'};
+const KINDS={you:['You','Sen'],trained:['Trained fly','Eğitimli sinek'],greedy:['Greedy fly','Açgözlü sinek'],random:['Newborn fly','Yeni doğmuş sinek']};
+const L=(en,tr)=>cfg.lang==='tr'?tr:en;
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
-let cfg={n:4,extra:false,kinds:['trained','trained','trained','trained','trained'],speed:1};
-let E,brains,board,shown,turn,past,run=0,paused=false,flies=[],hot=null,over=false,choose=null,loose=[];
+let cfg={lang:/^tr/i.test(navigator.language||'')?'tr':'en',board:'banana',n:2,kinds:['trained','trained','trained','trained','trained'],speed:1};
+let E,brains,board,shown,turn,past,run=0,paused=false,flies=[],hot=null,aim=-1,peek=-1,over=false,choose=null,loose=[];
 const cv=$('c'),V=THREE.Vector3;
 
 // ---------- layout (unit square, anticlockwise like the sowing) ----------
 function place(idx){
   const p=E.playerOfIdx(idx),l=idx-E.pitStart(p),slot=TAU/(E.N*(E.K+.9)),st=l===E.K;
-  const a=Math.PI/2-(p-1)*TAU/E.N-(l-(E.K-1)/2)*slot,r=st?.437:.335;
+  const a=Math.PI/2-(p-1)*TAU/E.N-(l-(E.K-1)/2)*slot,r=st?.497:.335;
   return{x:.5+r*Math.cos(a),y:.5+r*Math.sin(a),a,r:st?.046:Math.min(.05,.335*slot*.46)};
 }
 function perch(p){const a=Math.PI/2-(p-1)*TAU/E.N;return{x:.5+.185*Math.cos(a),y:.5+.185*Math.sin(a),a}}
@@ -99,7 +118,7 @@ function perch(p){const a=Math.PI/2-(p-1)*TAU/E.N;return{x:.5+.185*Math.cos(a),y
 // ---------- 3D board ----------
 const lin=c=>new THREE.Color(c).convertSRGBToLinear(),M=(c,o)=>new THREE.MeshStandardMaterial({color:lin(c),roughness:.6,...o}),U=10;
 const gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap;gl.outputEncoding=THREE.sRGBEncoding;
-const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,100);cam.position.set(0,11.6,10);
+const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(38,1,.1,100);cam.position.set(0,13.1,11.3);
 const orb=new THREE.OrbitControls(cam,cv);orb.enableDamping=true;orb.maxPolarAngle=1.45;orb.minDistance=5;orb.maxDistance=26;orb.enablePan=false;orb.target.set(0,0,.2);
 sc.add(new THREE.HemisphereLight('#eef2f6','#4a4640',.7));const sun=new THREE.DirectionalLight('#fff4e4',1.15);sun.position.set(-5,11,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-6.5,right:6.5,top:6.5,bottom:-6.5});sun.shadow.bias=-.0015;sc.add(sun);
 const add=(p,geo,mat,x=0,y=0,z=0,sx=1,sy=sx,sz=sx)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.scale.set(sx,sy,sz);m.castShadow=true;p.add(m);return m};
@@ -107,24 +126,76 @@ const ball=new THREE.SphereGeometry(1,28,20);
 function paint(size,f){const c=document.createElement('canvas');c.width=c.height=size;const q=c.getContext('2d');q.scale(size,size);f(q);const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;return t}
 gl.toneMapping=THREE.ACESFilmicToneMapping;gl.toneMappingExposure=.82;
 const five=(geo,ax)=>{const p=geo.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=ax==='y'?p.getY(i):p.getZ(i),f=1+.02*Math.cos(5*Math.atan2(ax==='y'?-z:z,x));p.setX(i,x*f);ax==='y'?p.setY(i,z*f):p.setZ(i,z*f)}geo.computeVertexNormals();return geo};
+const holes={value:Array.from({length:30},()=>new THREE.Vector3())},cut=m=>{m.onBeforeCompile=o=>{o.uniforms.holes=holes;o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\nvarying vec2 vHole;').replace('#include <begin_vertex>','#include <begin_vertex>\nvHole=(modelMatrix*vec4(position,1.)).xz;');
+  o.fragmentShader=o.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vHole;uniform vec3 holes[30];').replace('void main() {','void main() {\nfor(int i=0;i<30;i++)if(distance(vHole,holes[i].xy)<holes[i].z)discard;')};return m};
+const tables={banana:new THREE.Group(),kiwi:new THREE.Group(),petri:new THREE.Group()};for(const g of Object.values(tables)){g.visible=false;sc.add(g)}
 {const top=paint(1024,q=>{const f=q.createRadialGradient(.5,.5,.02,.5,.5,.5);f.addColorStop(0,'#d9c07a');f.addColorStop(.3,'#e6d08e');f.addColorStop(.8,'#ecdca6');f.addColorStop(1,'#dcc26a');q.fillStyle=f;q.fillRect(0,0,1,1);
   let z=3;const R=()=>(z=z*16807%2147483647)/2147483647;
   for(let i=0;i<420;i++){const a=R()*TAU,b=.17+R()*.2,l=.03+R()*.09;q.strokeStyle=R()<.5?'#c9b06a26':'#fffbe640';q.lineWidth=.0012+R()*.002;q.beginPath();q.moveTo(.5+b*Math.cos(a),.5+b*Math.sin(a));q.lineTo(.5+(b+l)*Math.cos(a),.5+(b+l)*Math.sin(a));q.stroke()}
   for(let k=0;k<3;k++){const a=k*TAU/3+.4;q.strokeStyle='#b99a5a80';q.lineWidth=.006;q.beginPath();q.moveTo(.5,.5);q.quadraticCurveTo(.5+.06*Math.cos(a+.2),.5+.06*Math.sin(a+.2),.5+.13*Math.cos(a),.5+.13*Math.sin(a));q.stroke();
     for(const m of[-1,1])for(let j=0;j<4;j++){const d=.035+j*.024,b=a+m*(.26-.03*j);q.fillStyle='#c4a66a66';q.beginPath();q.ellipse(.5+d*Math.cos(b),.5+d*Math.sin(b),.015,.008,b,0,TAU);q.fill();q.fillStyle='#4a3520';q.beginPath();q.ellipse(.5+d*Math.cos(b),.5+d*Math.sin(b),.0065,.0038,b,0,TAU);q.fill()}}
   q.strokeStyle='#d5bd7466';q.lineWidth=.004;q.beginPath();q.arc(.5,.5,.165,0,TAU);q.stroke()});
-const flesh=add(sc,five(new THREE.CircleGeometry(3.93,120),'y'),new THREE.MeshStandardMaterial({map:top,roughness:.42}));flesh.rotation.x=-Math.PI/2;flesh.receiveShadow=true;flesh.castShadow=false;
-const ring=(pts,m)=>{const o=add(sc,five(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),120),'z'),m);o.receiveShadow=true;return o};
+const flesh=add(tables.banana,five(new THREE.CircleGeometry(3.93,120),'y'),cut(new THREE.MeshStandardMaterial({map:top,roughness:.42})));flesh.rotation.x=-Math.PI/2;flesh.receiveShadow=true;flesh.castShadow=false;
+const ring=(pts,m)=>{const o=add(tables.banana,five(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),120),'z'),m);o.receiveShadow=true;return o};
 ring([[3.92,.002],[4.02,.012],[4.06,-.01]],M('#efe3b4',{side:THREE.DoubleSide}));ring([[4.05,0],[4.12,.012],[4.17,-.06],[4.19,-.5],[4.16,-.9]],M('#d9a920',{roughness:.5,side:THREE.DoubleSide}));
 const grid=paint(1024,q=>{q.fillStyle='#4b5055';q.fillRect(0,0,1,1);q.fillStyle='#454a4f';for(let i=0;i<2;i++)q.fillRect(i*.5,i*.5,.5,.5);q.strokeStyle='#5c6268';q.lineWidth=.004;q.strokeRect(0,0,1,1)});grid.wrapS=grid.wrapT=THREE.RepeatWrapping;grid.repeat.set(22,22);
 const floor=add(sc,new THREE.PlaneGeometry(90,90),new THREE.MeshStandardMaterial({map:grid,roughness:.9}),0,-.9,0);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;floor.castShadow=false;sc.background=lin('#212427');sc.fog=new THREE.Fog(lin('#212427'),17,42)}
-const bowl=new THREE.LatheGeometry([[0,.03],[.55,.05],[.85,.16],[.96,.3],[1.04,.31],[1.02,.2],[.7,-.02]].map(p=>new THREE.Vector2(...p)),40),lip=new THREE.TorusGeometry(1,.04,10,48);lip.rotateX(Math.PI/2);
-const seeds=new THREE.InstancedMesh(ball,M('#1b100d',{roughness:.22}),150);seeds.castShadow=true;seeds.frustumCulled=false;sc.add(seeds);
+// kiwi: green flesh, pale core, a ring of its own seeds, brown fuzzy skin
+{const T=tables.kiwi,top=paint(1024,q=>{let z=7;const R=()=>(z=z*16807%2147483647)/2147483647;const f=q.createRadialGradient(.5,.5,.02,.5,.5,.5);f.addColorStop(0,'#e9e6b4');f.addColorStop(.2,'#e2e3a0');f.addColorStop(.27,'#9dbb3c');f.addColorStop(.5,'#7fa52a');f.addColorStop(.86,'#8db238');f.addColorStop(1,'#a9c765');q.fillStyle=f;q.fillRect(0,0,1,1);
+  for(let i=0;i<260;i++){const a=R()*TAU,b=.11+R()*.06,l=.12+R()*.2;q.strokeStyle=R()<.6?'#d7e58a38':'#5f851c38';q.lineWidth=.002+R()*.005;q.beginPath();q.moveTo(.5+b*Math.cos(a),.5+b*Math.sin(a));q.lineTo(.5+(b+l)*Math.cos(a),.5+(b+l)*Math.sin(a));q.stroke()}
+  for(let i=0;i<64;i++){const a=i/64*TAU+(R()-.5)*.05,d=.145+R()*.07;q.save();q.translate(.5+d*Math.cos(a),.5+d*Math.sin(a));q.rotate(a);q.fillStyle='#c8d873aa';q.beginPath();q.ellipse(0,0,.0125,.0065,0,0,TAU);q.fill();q.fillStyle='#17100a';q.beginPath();q.ellipse(0,0,.0085,.0042,0,0,TAU);q.fill();q.restore()}});
+ const o=add(T,new THREE.CircleGeometry(4,120),cut(new THREE.MeshStandardMaterial({map:top,roughness:.35})));o.rotation.x=-Math.PI/2;o.receiveShadow=true;o.castShadow=false;
+ add(T,new THREE.LatheGeometry([[3.98,.002],[4.06,.01],[4.13,-.05],[4.19,-.45],[4.12,-.9]].map(p=>new THREE.Vector2(...p)),120),M('#7a5a35',{roughness:.95,side:THREE.DoubleSide})).receiveShadow=true;
+ const n=1400,h=new THREE.InstancedMesh(new THREE.ConeGeometry(.007,.13,4),M('#a98455',{roughness:1}),n),q=new THREE.Quaternion(),m=new THREE.Matrix4();let z=5;const R=()=>(z=z*16807%2147483647)/2147483647;
+ for(let i=0;i<n;i++){const a=R()*TAU,y=-.06-R()*.8,d=new V(Math.cos(a)+(R()-.5)*.5,R()*.5-.35,Math.sin(a)+(R()-.5)*.5).normalize();q.setFromUnitVectors(new V(0,1,0),d);h.setMatrixAt(i,m.compose(new V(4.17*Math.cos(a),y,4.17*Math.sin(a)).addScaledVector(d,.04),q,new V(1,1,1)))}T.add(h)}
+// petri dish: clear agar in glass, with honey-coloured cornmeal food only in the pits, with a dab of yeast paste in the middle, as used to raise larvae in the lab
+{const T=tables.petri,top=paint(1024,q=>{let z=9;const R=()=>(z=z*16807%2147483647)/2147483647;const f=q.createRadialGradient(.5,.5,.05,.5,.5,.5);f.addColorStop(0,'#eef0e2');f.addColorStop(.8,'#e8ebdc');f.addColorStop(1,'#d9dfd0');q.fillStyle=f;q.fillRect(0,0,1,1);
+  for(let i=0;i<90;i++){q.fillStyle=R()<.5?'#ffffff0a':'#0000000d';q.beginPath();q.arc(R(),R(),.004+R()*.03,0,TAU);q.fill()}});
+ const o=add(T,new THREE.CircleGeometry(3.97,120),cut(new THREE.MeshStandardMaterial({map:top,roughness:.12,transparent:true,opacity:.42,depthWrite:false})));o.rotation.x=-Math.PI/2;o.receiveShadow=true;o.castShadow=false;
+ add(T,new THREE.CylinderGeometry(3.97,3.97,.8,120,1,true),M('#e3e8d8',{roughness:.2,transparent:true,opacity:.16,depthWrite:false,side:THREE.DoubleSide}),0,-.4,0).castShadow=false;
+ const glass=(pts,op)=>{const g=add(T,new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(...p)),120),new THREE.MeshStandardMaterial({color:'#dfeef5',transparent:true,opacity:op,roughness:.05,metalness:.1,side:THREE.DoubleSide,depthWrite:false}));g.castShadow=false};
+ glass([[0,-.86],[4.05,-.86],[4.12,-.8],[4.12,.1]],.2);glass([[4,.1],[4,-.5]],.12);glass([[3.99,.1],[4.06,.14],[4.13,.1]],.75);
+ const dough=add(T,new THREE.SphereGeometry(1,32,16),M('#efe6cc',{roughness:.85}),0,-.02,0,.62,.13,.48),p=dough.geometry.attributes.position;for(let i=0;i<p.count;i++){const a=Math.atan2(p.getZ(i),p.getX(i)),k=1+.12*Math.sin(3*a+1)+.07*Math.sin(7*a);p.setX(i,p.getX(i)*k);p.setZ(i,p.getZ(i)*k)}dough.geometry.computeVertexNormals();dough.receiveShadow=true}
+const TABLE={banana:{name:['Banana and larvae','Muz ve larvalar'],at:['a banana slice','bir muz dilimi'],pit:'#8a5a26',store:'#6b4420',piece:'larvae'},kiwi:{name:['Kiwi and seeds','Kivi ve tohumlar'],at:['a kiwi slice','bir kivi dilimi'],pit:'#a5bd52',store:'#a5bd52',piece:'seeds'},petri:{name:['Petri dish and larvae','Petri kabı ve larvalar'],at:['a petri dish','bir petri kabı'],pit:'#a8691f',store:'#a8691f',piece:'larvae'}};
+// on the kiwi the pieces are seeds; Turkish endings change with the word
+const ENDS={yla:'la',yı:'u',sı:'u',n:'un',nı:'unu'},word=t=>TABLE[cfg.board].piece!=='seeds'?t:cfg.lang==='tr'?t.replace(/([Ll])arva([a-zçğıöşü]*)/g,(m,l,e)=>(l==='L'?'T':'t')+'ohum'+(ENDS[e]||e)):t.replace(/larvae/g,'seeds').replace(/Larvae/g,'Seeds').replace(/larva/g,'seed').replace(/Larva/g,'Seed');
+const bowl=new THREE.LatheGeometry([[0,-.72],[.35,-.71],[.5,-.68],[.65,-.58],[.8,-.4],[.92,-.16],[.98,0],[1.03,.02]].map(p=>new THREE.Vector2(...p)),40),lip=new THREE.TorusGeometry(1,.04,10,48);lip.rotateX(Math.PI/2);
+// Third-instar larva, lying along x, tail at -.5 and head at +.5: 11 body segments, black mouth hooks, two breathing
+// tubes along the back and two brown spiracles at the tail. The shader makes it crawl: a squeeze runs from tail to head.
+const larvaGeo=(()=>{const P=[],C=[],I=[],L=52,Q=16,col=(h)=>lin(h),cream=col('#dccb9c'),pale=col('#f3ead0'),gut=col('#8a5f2c'),dark=col('#120c08'),brown=col('#8a4a1c'),c=new THREE.Color();
+  const rad=u=>.125*Math.pow(Math.min(1,u/.09),.5)*(u<.55?1:1-.72*Math.pow((u-.55)/.45,1.7))*(1+.055*Math.cos(u*11*TAU));
+  for(let i=0;i<=L;i++){const u=i/L;for(let j=0;j<=Q;j++){const a=j/Q*TAU,r=i===0||i===L?0:rad(u);P.push(u-.5,r*Math.cos(a)*.92,r*Math.sin(a));
+    const up=Math.cos(a),fold=.5-.5*Math.cos(u*11*TAU);c.copy(cream).lerp(pale,.35*(1-fold));c.lerp(gut,.62*Math.pow(Math.abs(up),1.5)*Math.exp(-Math.pow((u-.42)/.2,2))*(.8+.2*Math.sin(u*70)));
+    if(up>.5&&up<.9&&u>.05&&u<.86)c.lerp(pale,.8);if(u>.93)c.lerp(dark,Math.min(1,(u-.93)/.04));C.push(c.r,c.g,c.b)}}
+  for(let i=0;i<L;i++)for(let j=0;j<Q;j++){const a=i*(Q+1)+j,b=a+Q+1;I.push(a,a+1,b,b,a+1,b+1)}
+  const lump=(x,y,z,sx,sy,sz,k)=>{const g=new THREE.SphereGeometry(1,8,6),o=P.length/3,p=g.attributes.position;for(let i=0;i<p.count;i++){P.push(x+p.getX(i)*sx,y+p.getY(i)*sy,z+p.getZ(i)*sz);C.push(k.r,k.g,k.b)}for(const q of g.index.array)I.push(q+o)};
+  for(const m of[-1,1]){lump(.505,-.012,m*.012,.03,.009,.007,dark);lump(-.5,.05,m*.035,.028,.016,.016,brown)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('color',new THREE.Float32BufferAttribute(C,3));g.setIndex(I);g.computeVertexNormals();
+  g.setAttribute('crawl',new THREE.InstancedBufferAttribute(new Float32Array(150*3),3).setUsage(THREE.DynamicDrawUsage));return g})();
+const crawlT={value:0},larvaMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.24,emissive:lin('#5a4526'),emissiveIntensity:.22});
+larvaMat.onBeforeCompile=o=>{o.uniforms.crawlT=crawlT;o.vertexShader=o.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 crawl;uniform float crawlT;').replace('#include <begin_vertex>',`#include <begin_vertex>
+float u=position.x+.5,go=crawlT*crawl.y+crawl.x,f=fract(go),w=-.2+1.4*f;
+float squeeze=exp(-pow((u-w)/.13,2.));transformed.yz*=1.+.3*squeeze;
+transformed.x+=.16*(1.-smoothstep(w-.16,w+.16,u)-f);
+float h=smoothstep(.55,1.,u);transformed.z+=crawl.z*(u-.5)*(u-.5)*1.3+h*.11*sin(crawlT*crawl.y*2.3+crawl.x*9.);
+transformed.y+=h*.05*(1.+sin(crawlT*crawl.y*1.7+crawl.x*5.));`)};
+const larvae=new THREE.InstancedMesh(larvaGeo,larvaMat,150);larvae.castShadow=true;larvae.receiveShadow=true;larvae.frustumCulled=false;sc.add(larvae);
+const pipGeo=new THREE.SphereGeometry(1,20,14);{const p=pipGeo.attributes.position;for(let i=0;i<p.count;i++){const k=1-.45*Math.max(0,p.getX(i));p.setY(i,p.getY(i)*k);p.setZ(i,p.getZ(i)*k)}pipGeo.computeVertexNormals()}
+const pips=new THREE.InstancedMesh(pipGeo,M('#1b100d',{roughness:.2}),150);pips.castShadow=true;pips.frustumCulled=false;sc.add(pips);
 const mat4=new THREE.Matrix4(),quat=new THREE.Quaternion(),eul=new THREE.Euler();let ns=0;
-const seed=(x,y,z,a,k=1)=>{if(ns>=150)return;quat.setFromEuler(eul.set(.2*Math.sin(a*3),a,.2*Math.cos(a*5)));seeds.setMatrixAt(ns++,mat4.compose(new V(x,y,z),quat,new V(.115*k,.05*k,.07*k)))};
+// heading a, length k, id keeps each larva's own rhythm, tilt for the ones in the air
+const larva=(x,y,z,a,k,id,tilt=0,fast=1)=>{if(ns>=150)return;if(cfg.board==='kiwi'){quat.setFromEuler(eul.set(.2*Math.sin(a*3),-a,tilt+.2*Math.cos(a*5)));pips.setMatrixAt(ns++,mat4.compose(new V(x,y,z),quat,new V(.13,.055,.08)));return}const h=Math.abs(Math.sin(id*12.9898)*43758.5453)%1;quat.setFromEuler(eul.set(0,-a,tilt,'YZX'));larvaGeo.attributes.crawl.setXYZ(ns,h*7,(.55+h*.5)*fast,(h-.5)*1.1);larvae.setMatrixAt(ns++,mat4.compose(new V(x,y,z),quat,new V(k,k,k)))};
 const at=c=>new V((c.x-.5)*U,0,(c.y-.5)*U);
-function pile(x,y,z,R,n){const per=R>.42?16:9;for(let i=0;i<n;i++){const l=Math.floor(i/per),j=i%per,d=R*.66*Math.sqrt((j+.35)/per)*(1-l*.12),a=j*2.39996+l+x*3;seed(x+d*Math.cos(a),y+.1+l*.085+d*d*.35,z+d*Math.sin(a),a*1.7)}}
-const digits={};function digit(n){return digits[n]||(digits[n]=new THREE.SpriteMaterial({depthTest:false,transparent:true,map:paint(96,q=>{q.scale(1/96,1/96);q.font='600 54px "IBM Plex Sans",sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineWidth=10;q.lineJoin='round';q.strokeStyle='#17191b';q.strokeText(n,48,50);q.fillStyle='#fff';q.fillText(n,48,50)})}))}
+// larvae circle slowly in their dish, each layer the other way round
+// every so often a larva climbs the wall, hangs over the rim for a moment, loses its grip and slides back down
+const esc={e:0,shake:0};function escape(id){esc.e=esc.shake=0;if(still)return esc;const h=Math.abs(Math.sin(id*78.233)*43758.5453)%1,T=crawlT.value/(10+h*7)+h*9,c=Math.floor(T),f=T-c,far=.6+.4*(Math.abs(Math.sin((c+1)*(id+3)*3.17)*917.3)%1);
+  if(f>.55&&f<.83){const u=(f-.55)/.28;esc.e=far*(u+.035*Math.sin(u*31))*Math.min(1,(1-u)*20+.965)}else if(f>=.83&&f<.9){esc.e=far;esc.shake=Math.sin((f-.83)/.07*Math.PI)}else if(f>=.9&&f<.96){const u=(f-.9)/.06;esc.e=far*(1-u*u)}return esc}
+const bed=(d,R)=>R*(-.72+1.55*Math.pow(Math.max(0,d/R-.35),2));
+function pile(x,y,z,R,n,id){if(cfg.board==='kiwi'){const per=R>.42?16:9;for(let i=0;i<n;i++){const l=Math.floor(i/per),j=i%per,d=R*.66*Math.sqrt((j+.35)/per)*(1-l*.12),a=j*2.39996+l+id;larva(x+d*Math.cos(a),y+.055+l*.085+bed(d,R),z+d*Math.sin(a),a*1.7,1,i)}return}
+  const big=R>.42,per=big?12:7,k=Math.max(.25,Math.min(.46,R*.86));for(let i=0;i<n;i++){const l=Math.floor(i/per),j=i%per,m=Math.min(per,n-l*per),d=R*(m<4?.38:.54+l*.05)*Math.sqrt((j+.55)/m),w=l%2?-1:1,a=j*2.39996+l*1.3+id+w*crawlT.value*.13;
+  const q=l===Math.floor((n-1)/per)?escape(id*50+i):(esc.e=esc.shake=0,esc),e=q.e,o=d+(R*.82-d)*e,low=bed(d,R)+.115*k+l*k*.21,turn=Math.max(0,1-e*4),wob=q.shake*.22*Math.sin(crawlT.value*13);
+  larva(x+o*Math.cos(a),y+low+(Math.max(low,-.14*R)-low)*Math.pow(e,1.6),z+o*Math.sin(a),a+w*(1.57+.5*Math.sin(j*4.1+id))*turn+wob,k,id*50+i,1.05*e+Math.abs(wob)*.5)}}
+const digits={};function digit(n){return digits[n]||(digits[n]=new THREE.SpriteMaterial({depthTest:false,transparent:true,map:paint(96,q=>{q.scale(1/96,1/96);q.font='700 62px Archivo,sans-serif';q.textAlign='center';q.textBaseline='middle';q.lineWidth=10;q.lineJoin='round';q.strokeStyle='#17191b';q.strokeText(n,48,50);q.fillStyle='#fff';q.fillText(n,48,50)})}))}
 // ---------- 3D flies ----------
 const stripe=f=>paint(256,q=>{q.fillStyle=f.body;q.fillRect(0,0,1,1);q.fillStyle=f.band;for(let i=0;i<4;i++)q.fillRect(0,.32+i*.125,1,.045);q.fillRect(0,0,1,.24);
   let z=11;const R=()=>(z=z*16807%2147483647)/2147483647;for(let i=0;i<(f.mottle?500:160);i++){q.fillStyle=f.mottle?'#1a100a66':'#2a180c30';q.fillRect(R(),R(),.006+R()*.014,.006+R()*.012)}});
@@ -147,36 +218,58 @@ function model(p){const F=FLY[p-1];
   o.scale.setScalar((E.N>4?.62:.72)*F.size);return{o,body,legs,wings}}
 function poseFly(f,t){const m=f.mod,air=f.h>.02;m.o.position.set((f.x-.5)*U,.02+f.h*2.6,(f.y-.5)*U);m.o.rotation.y=-f.a;m.body.rotation.z=air?-.12:0;
   for(const w of m.wings){if(air){w.rotation.set(w.m*(still?.2:Math.sin(t/9+f.p)*1.05),w.m*-(Math.PI/2+.1),0,'YXZ')}else w.rotation.set(w.m*.06,w.m*-(Math.PI-.28),0,'YXZ')}
-  m.legs.forEach((l,i)=>{l.rotation.x=air?(i<3?-1:1)*.45:0;l.rotation.z=!air&&!still&&i%3===0?Math.max(0,Math.sin(t/110+i+f.p*2))*.18:0});
-  if(f.load)for(let i=0;i<f.load;i++){const a=i*2.4,d=.11*Math.sqrt(i);seed(m.o.position.x+d*Math.cos(a),m.o.position.y-.02-(i%4)*.07,m.o.position.z+d*Math.sin(a),a)}}
-let set=null,rings=[],tags=[];
+  if(f.dance&&!still&&!air){const q=.5*Math.sin(t/800);m.o.position.x-=Math.sin(f.a)*q;m.o.position.z+=Math.cos(f.a)*q;m.o.rotation.y+=.45*Math.sin(t/800+1.2);m.body.position.y=.03*Math.abs(Math.sin(t/110));const side=Math.sin(t/1600)>0?1:-1;for(const w of m.wings)if(w.m===side)w.rotation.set(w.m*(.12+.16*Math.sin(t/11)),w.m*-(Math.PI/2-.1),0,'YXZ')}
+  // resting flies clean themselves in bouts: they rub the front legs together, then sweep them over the head
+  let rub=0,sweep=0;if(!air&&!still&&!f.dance){const c=(t/1000+f.p*3.7)%9.5;if(c<4.2){rub=Math.min(1,c/.35,(4.2-c)/.35);sweep=c>1.7&&c<3?Math.min(1,(c-1.7)/.25,(3-c)/.25):0}}
+  m.legs.forEach((l,i)=>{l.rotation.x=air?(i<3?-1:1)*.45:0;const side=i<3?-1:1,front=i%3===0,q=t/27+(side>0?Math.PI:0);
+    l.rotation.y=front?side*rub*(1.24-.1*sweep):0;l.position.x=.3-(i%3)*.2+(front?rub*(1-sweep)*.055*Math.sin(q):0);
+    l.rotation.z=front?rub*(.3+sweep*(.42+.2*Math.sin(t/60))):0;if(!air&&!still&&(f.dance||front&&!rub))l.rotation.z=Math.max(0,Math.sin(t/110+i*2.1+f.p*2))*(f.dance?.35:.18);if(front&&rub)l.rotation.x+=side*rub*(1-sweep)*.05*Math.cos(q)});
+  if(f.load)for(let i=0;i<f.load;i++){const a=i*2.4,d=.1*Math.sqrt(i);larva(m.o.position.x+d*Math.cos(a),m.o.position.y-.04-(i%4)*.09,m.o.position.z+d*Math.sin(a),a,.3,900+i,.5*Math.sin(i*3),1.9)}}
+let set=null,rings=[],tags=[];const mark=add(sc,new THREE.TorusGeometry(1,.09,12,56),new THREE.MeshBasicMaterial({color:lin('#e0182d')}));mark.geometry.rotateX(Math.PI/2);mark.castShadow=false;mark.visible=false;
 function backdrop(){
-  if(set)sc.remove(set);set=new THREE.Group();sc.add(set);rings=[];tags=[];
-  for(let i=0;i<E.TOTAL_POS;i++){const c=place(i),q=at(c),st=E.isStore(i),R=c.r*U*(st?1.12:.97),y=st?-.12:.0;
-    const b=add(set,bowl,M(st?'#d9d9d6':'#d8cfb2',{side:THREE.DoubleSide,roughness:.4}),q.x,y,q.z,R);b.receiveShadow=true;
-    const l=add(set,lip,M(FLY[E.playerOfIdx(i)-1].c,{roughness:.3}),q.x,y+.31*R,q.z,R*1.02);rings.push(l);
-    if(st)add(set,new THREE.CylinderGeometry(R*.55,R*.6,.8,32),M('#2c3034',{roughness:.4,metalness:.5}),q.x,-.52,q.z).castShadow=false;
-    const s=new THREE.Sprite(digit(0)),k=st?.95:Math.max(.42,R*1.1);s.scale.set(k,k,1);const e=st?.1:-(c.r+.026);s.position.set((c.x-.5+e*Math.cos(c.a)*(st?.35:1))*U,st?.95:.16,(c.y-.5+e*Math.sin(c.a)*(st?.35:1))*U);s.renderOrder=5;set.add(s);tags.push(s)}
+  for(const k in tables)tables[k].visible=k===cfg.board;if(set)sc.remove(set);set=new THREE.Group();sc.add(set);rings=[];tags=[];
+  for(let i=0;i<E.TOTAL_POS;i++){const c=place(i),q=at(c),st=E.isStore(i),R=c.r*U*(st?1.12:.97),y=st?.12:0;if(!i)for(const h of holes.value)h.z=0;if(!st)holes.value.find(h=>!h.z).set(q.x,q.z,R);
+    const b=add(set,bowl,M(st?TABLE[cfg.board].store:TABLE[cfg.board].pit,{side:THREE.DoubleSide,roughness:.4}),q.x,y,q.z,R);b.receiveShadow=true;
+    const l=add(set,lip,M(FLY[E.playerOfIdx(i)-1].c,{roughness:.3}),q.x,y+.015,q.z,R*1.02);rings.push(l);
+    if(st)add(set,new THREE.CylinderGeometry(R*.5,R*.6,.62,32),M('#2c3034',{roughness:.4,metalness:.5}),q.x,-.6,q.z).castShadow=false;
+    const s=new THREE.Sprite(digit(0)),k=st?1.1:.95;s.scale.set(k,k,1);s.position.set(q.x,1.15,q.z);s.visible=false;s.renderOrder=5;set.add(s);tags.push(s)}
   for(const f of flies){f.mod=model(f.p);set.add(f.mod.o)}
 }
 const tmp=new V();
 // slow device: draw both views at a lower resolution, in two steps
-let quality=1,ft=0,fn=0,fl=0;
+let big='',quality=1,ft=0,fn=0,fl=0;
 function adapt(t){const d=t-fl;fl=t;if(document.hidden||d>8000){ft=fn=0;return}ft+=d;if(++fn<4||ft<1500)return;const a=ft/fn;ft=fn=0;if(a>50&&quality>.35){quality=quality>.7?.7:quality>.5?.5:.35;size()}}
+// more real photos in each fly card: arrows or a swipe change the picture, its label and its credit
+const CC={by:['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],sa:['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],0:['CC0','https://creativecommons.org/publicdomain/zero/1.0/']},INAT='https://www.inaturalist.org/observations/';
+const MORE={melanogaster:[['Mike Palmer','414634023',0],['Corinne Benavides','409034779','by']],suzukii:[['Stephan Mende','421771326','by','male','erkek'],['Chris Baer','417394410','by']],indianus:[['kbkash','339014008',0],['Ömer Selim Kaya','331416893','sa']],hydei:[['Grey Smith','416592834','by'],['AJ Cann','411979246',0]]};
+for(const f of document.querySelectorAll('.ph')){const k=f.dataset.k,more=MORE[k];if(!more)continue;const tr=f.closest('footer').dataset.l==='tr',img=f.querySelector('img'),cap=f.querySelector('figcaption'),cr=f.closest('article').querySelector('.credit'),n=more.length+1,c0=cap.textContent,h0=cr.innerHTML,a0=img.alt;let i=0,x0=null;
+  const go=d=>{i=(i+d+n)%n;const m=more[i-1],real=tr?'Gerçeği':'The real one',ex=m&&m[3]?` (${tr?m[4]:m[3]})`:'';img.src=`photos/${k}${i?'-'+(i+1):''}.jpg`;cap.textContent=`${m?real+ex:c0} ${i+1}/${n}`;img.alt=m?(tr?`Gerçek ${k} sineği`:`A real ${k} fly`)+`${ex}, ${i+1}/${n}`:a0;
+    cr.innerHTML=m?`${tr?'Fotoğraf':'Photo'}: <a href="${INAT+m[1]}">${m[0]}</a>, <a href="${CC[m[2]][1]}">${CC[m[2]][0]}</a>, ${tr?'düzenlendi':'edited'}`:h0};
+  for(const d of[-1,1]){const b=document.createElement('button');b.type='button';b.className=d<0?'prev':'next';b.setAttribute('aria-label',d<0?(tr?'Önceki fotoğraf':'Previous photo'):(tr?'Sonraki fotoğraf':'Next photo'));b.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d<0?'M10 3L5 8l5 5':'M6 3l5 5-5 5'}"/></svg>`;b.onclick=()=>go(d);f.append(b)}
+  cap.setAttribute('aria-live','polite');f.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});f.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)go(d<0?1:-1)});go(0)}
+// portraits for "Meet the flies": the same models, turning slowly beside the photos, drawn only while in view
+let pr=null,ps,pc,pf,pt=0;
+function portraits(t){if(t-pt<33)return;pt=t;
+  if(!pr){pr=new THREE.WebGLRenderer({antialias:true,alpha:true});pr.outputEncoding=gl.outputEncoding;pr.toneMapping=gl.toneMapping;pr.toneMappingExposure=.86;ps=new THREE.Scene();ps.add(new THREE.HemisphereLight('#eef2f6','#6a645c',.95));const d=new THREE.DirectionalLight('#fff4e4',1.25);d.position.set(-2,5,4);ps.add(d);pc=new THREE.PerspectiveCamera(30,4/3,.1,30);pc.position.set(0,1.75,3.7);pc.lookAt(0,.4,0);
+    pf=FLY.map((F,i)=>{const f={p:i+1,x:.5,y:.5,a:0,h:0,load:0,mod:model(i+1)};f.mod.o.scale.setScalar(.8*F.size);ps.add(f.mod.o);return f})}
+  const k=Math.min(2,devicePixelRatio||1);for(const c of document.querySelectorAll('footer:not([hidden]) [data-fly]')){const w=Math.round(c.clientWidth*k),h=Math.round(w*.75);if(!w)continue;if(c.width!==w||c.height!==h){c.width=w;c.height=h}
+    if(pr.domElement.width!==w||pr.domElement.height!==h)pr.setSize(w,h,false);const i=+c.dataset.fly-1,f=pf[i];f.a=still?.7:t/3200+i*1.1;pf.forEach(q=>{q.mod.o.visible=q===f});poseFly(f,t);pr.render(ps,pc);const x=c.getContext('2d');x.clearRect(0,0,w,h);x.drawImage(pr.domElement,0,0)}}
 function draw(t){adapt(t);
   requestAnimationFrame(draw);if(!E||!set)return;for(const f of flies)step(f,t);
-  if(seen.stage){ns=0;
-  for(let i=0;i<E.TOTAL_POS;i++){const c=place(i),q=at(c),st=E.isStore(i);pile(q.x,st?-.1:0,q.z,c.r*U,shown[i]);tags[i].material=digit(shown[i]);rings[i].material.emissive.set(i===hot?'#ffffff':'#000000');rings[i].material.emissiveIntensity=.7}
-  for(const o of loose){const k=Math.min(1,(t-o.t)/o.d);if(k<0){seed((o.a.x-.5)*U,.12,(o.a.y-.5)*U,k);continue}const e=k*k*(3-2*k);seed((o.a.x+(o.b.x-o.a.x)*e-.5)*U,.12+Math.sin(k*Math.PI)*1.4,(o.a.y+(o.b.y-o.a.y)*e-.5)*U,k*6)}
-  for(const f of flies)poseFly(f,t);{const f=flies[shownFly()-1];halo.visible=!!focus&&!!f;if(f)halo.position.set((f.x-.5)*U,.02,(f.y-.5)*U)}seeds.count=ns;seeds.instanceMatrix.needsUpdate=true;orb.update();gl.render(sc,cam);
-  for(const b of $('pits').children){tmp.copy(at(place(+b.dataset.i)));tmp.y=.2;tmp.project(cam);b.style.left=(tmp.x+1)*50+'%';b.style.top=(1-tmp.y)*50+'%'}}
-  brainStep(t);if(seen.net)drawNet(t);if(seen.live)drawRaster(t)}
+  if(seen.stage&&big!=='net'){ns=0;crawlT.value=still?0:t/1000;
+  for(let i=0;i<E.TOTAL_POS;i++){const c=place(i),q=at(c),st=E.isStore(i);pile(q.x,st?.12:0,q.z,c.r*U,shown[i],i);tags[i].material=digit(shown[i]);tags[i].visible=i===peek;rings[i].material.emissive.set(i===hot?'#ffffff':'#000000');rings[i].material.emissiveIntensity=.7}
+  mark.visible=aim>=0&&!!choose;if(mark.visible){const c=place(aim),q=at(c),z=c.r*U*(1.2+(still?0:.05*Math.sin(t/160)));mark.position.set(q.x,E.isStore(aim)?.16:.05,q.z);mark.scale.setScalar(z)}
+  for(const o of loose){const k=Math.min(1,(t-o.t)/o.d);if(k<0){larva((o.a.x-.5)*U,.14,(o.a.y-.5)*U,o.t,.3,o.t);continue}const e=k*k*(3-2*k);larva((o.a.x+(o.b.x-o.a.x)*e-.5)*U,.14-.3*e+Math.sin(k*Math.PI)*1.4,(o.a.y+(o.b.y-o.a.y)*e-.5)*U,o.t+k*5,.3,o.t,k*6.3,2)}
+  for(const f of flies)poseFly(f,t);{const f=flies[shownFly()-1];halo.visible=!!focus&&!!f;if(f)halo.position.set((f.x-.5)*U,.02,(f.y-.5)*U)}{const k=cfg.board==='kiwi';larvae.count=k?0:ns;pips.count=k?ns:0;pips.instanceMatrix.needsUpdate=true}larvae.instanceMatrix.needsUpdate=true;larvaGeo.attributes.crawl.needsUpdate=true;orb.update();gl.render(sc,cam);
+  for(const b of $('pits').children){tmp.copy(at(place(+b.dataset.i)));tmp.y=0;tmp.project(cam);b.style.left=(tmp.x+1)*50+'%';b.style.top=(1-tmp.y)*50+'%';const X=tmp.x,c=place(+b.dataset.i);tmp.copy(at(c));tmp.x+=c.r*U;tmp.project(cam);b.style.width=b.style.height=Math.max(24,Math.abs(tmp.x-X)*cv.clientWidth*1.06)+'px'}}
+  brainStep(t);if(seen.net&&big!=='stage')drawNet(t);if(seen.live&&!big)drawRaster(t);if((seen.flies0||seen.flies1)&&!big)portraits(t)}
 const seen={stage:true,net:true,live:true};const io=new IntersectionObserver(l=>l.forEach(e=>{seen[e.target.id]=e.isIntersecting}));
 
 // ---------- 3D brain: real Male CNS neurons ----------
 const ng=new THREE.WebGLRenderer({canvas:$('brain'),antialias:true,alpha:true}),ns3=new THREE.Scene(),nc=new THREE.PerspectiveCamera(36,1,.05,50),no=new THREE.OrbitControls(nc,$('brain'));
 no.enableDamping=true;no.minDistance=.25;no.maxDistance=18;
 const LAY={pn:['Inputs','#d9c26a',1],kc:['Kenyon cells','#8fb7b3',1],mbon:['Outputs','#c48f9f',1],next:['Next neurons','#8fa6d8',1],dn:['Commands to the body','#9cc48a',1],bg:['Other neurons','#8a8f94',1],apl:['APL','#8d9cc0',0],dan:['Dopamine','#b8776f',0],roi:['Brain outline','#ffffff',1],all:['Solid anatomy','#ffffff',0]};
+const LAYTR={'pn': 'Girişler', 'kc': 'Kenyon hücreleri', 'mbon': 'Çıkışlar', 'next': 'Sonraki nöronlar', 'dn': 'Bedene komutlar', 'bg': 'Diğer nöronlar', 'apl': 'APL', 'dan': 'Dopamin', 'roi': 'Beyin sınırı', 'all': 'Dolgun anatomi'};
 const kcCol=t=>t.startsWith('KCg')?'#7fb5ad':t.startsWith("KCa'")?'#c29a72':'#9a8fc0';
 const tint={value:new THREE.Color('#f08a3a')},nets={},zones={whole:{at:new V(),half:2.3},learn:{at:new V(),half:1.05}};let zone='whole',angle='front';let regions=null,paintOn=0;
 const bytes=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
@@ -208,8 +301,8 @@ function loadNet(D){
     const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(p,3));geo.setIndex(new THREE.BufferAttribute(bytes(R.f,Uint16Array),1));geo.computeVertexNormals();geo.computeBoundingSphere();if(name==='shell')zones.whole.at.copy(geo.boundingSphere.center);else if(!name.startsWith('AL')){mbc.add(geo.boundingSphere.center);cnt++}
     regions.add(new THREE.Mesh(geo,new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,uniforms:{c:{value:new THREE.Color(name==='shell'?'#7d93aa':'#8fa1b3')}},vertexShader:'varying float r;void main(){vec4 p=modelViewMatrix*vec4(position,1.);r=1.-abs(dot(normalize(normalMatrix*normal),normalize(p.xyz)));gl_Position=projectionMatrix*p;}',fragmentShader:'varying float r;uniform vec3 c;void main(){gl_FragColor=vec4(c*(.005+.13*pow(r,2.5)),1.);}'})))}
   zones.learn.at.copy(mbc.multiplyScalar(1/cnt));view();
-  $('layers').innerHTML=Object.entries(LAY).map(([k,[n,c,on]])=>`<button data-l="${k}" aria-pressed="${!!on}">${n}</button>`).join('');layers();
-  $('who').textContent='Drag to turn, scroll to zoom, click a neuron or a fly';if(last)glow(...last)}
+  $('layers').innerHTML=Object.entries(LAY).map(([k,[n,c,on]])=>`<button data-l="${k}" aria-pressed="${!!on}">${L(n,LAYTR[k])}</button>`).join('');layers();
+  who(()=>L('Drag to turn, scroll to zoom, click a neuron or a fly','Döndürmek için sürükle, yakınlaşmak için kaydır, bir nörona ya da sineğe tıkla'));if(last)glow(...last)}
 function layers(){for(const b of $('layers').children){const on=b.getAttribute('aria-pressed')==='true',l=b.dataset.l;if(nets[l]){nets[l].mesh.visible=nets[l].som.visible=on}else if(l==='roi')regions.visible=on;else for(const n of Object.values(nets)){n.mat.uniforms.solid.value=+on;n.mat.depthWrite=on;n.mat.transparent=!on;n.mat.needsUpdate=true;0}}}
 $('layers').onclick=e=>{const b=e.target.closest('button');if(b){b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');layers()}};
 let last=null;const outs=WIRING.mbon.map(()=>0);WIRING.out.forEach(([k,m,w])=>{outs[m]+=w});
@@ -222,15 +315,16 @@ const toNext=chain(WIRING.toNext,WIRING.mbon,WIRING.next),toDn=chain(WIRING.toDn
 let firing=[],aplv=0;const GAIN=12,ROW={pn:0,kc:1,mbon:2,next:3,dn:4};
 function fireCell(name,i){const n=nets[name];if(n){n.px[i*4+3]=clock;n.dirty=true}if(name in ROW)spikes.push([clock,ROW[name],i/(name==='kc'?WIRING.kc.length:name==='pn'?netCells.length||258:WIRING[name].length),FLY[shownFly()-1].c])}
 // ---------- whose brain is on screen ----------
-let focus=0;const shownFly=()=>focus||Math.max(1,turn);
-function title(){const p=shownFly(),k=cfg.kinds[p-1];$('bt').innerHTML=sp(`${FLY[p-1].n}: `+(k==='trained'?p===turn&&!over?'playing':'watching':k==='you'?'you play this one, so no network':k==='greedy'?'only counts seeds, no network':'guesses, no network'))}
+let whoF=()=>L('Loading 18 MB of real neurons…','18 MB gerçek nöron yükleniyor…');const who=f=>{if(f)whoF=f;$('who').textContent=whoF()};
+let helping=false,focus=0;const shownFly=()=>focus||Math.max(1,turn);
+function title(){const p=shownFly(),k=cfg.kinds[p-1];$('bt').innerHTML=sp(`${FLY[p-1].n}: `+((helping||advice)&&p===turn?L('thinks for you','senin için düşünüyor'):k==='trained'?p===turn&&!over?L('playing','oynuyor'):L('watching','izliyor'):k==='you'?L('you play this one, so no network','bunu sen oynuyorsun, o yüzden ağ yok'):k==='greedy'?L('only counts larvae, no network','sadece larva sayar, ağı yok'):L('guesses, no network','rastgele seçer, ağı yok')))}
 function look(p){focus=p;spikes.length=marksL.length=count10.length=queue.length=0;onset=-9;for(const n of Object.values(nets)){for(let i=0;i<n.n;i++)n.px[i*4+3]=-99;n.dirty=true}
-  for(const b of document.querySelectorAll('[data-eye]'))b.setAttribute('aria-pressed',+b.dataset.eye===focus);$('views3').firstChild.setAttribute('aria-pressed',!focus);title();$('now').textContent='';if(turn>0&&!over)react('Looks at the board')}
+  for(const b of document.querySelectorAll('[data-eye]'))b.setAttribute('aria-pressed',+b.dataset.eye===focus);$('views3').firstChild.setAttribute('aria-pressed',!focus);title();$('now').textContent='';if(turn>0&&!over)react(L('Looks at the board','Tahtaya bakıyor'))}
 // the fly on screen runs its network on the board as seen from its own seat
 function react(label,soft){const p=shownFly();if(cfg.kinds[p-1]!=='trained')return;const n=turn>0?turn:p;const B=brains[p-1];glow(B.fire(shown,p,n),B.drive(shown,p,n),700,label,soft)}
 // while it waits, a picked fly keeps imagining its own moves on the current board
 let dream=0;function imagine(){const p=focus;if(!p||p===turn||over||turn<1||cfg.kinds[p-1]!=='trained'||clock-onset<2.1||queue.length)return;
-  const B=brains[p-1],o=B.think(shown,p,'trained','parity').filter(o=>o.on.length);if(!o.length)return;const c=o[dream++%o.length];glow(c.on,B.drive(c.nb,p,c.res.nextPlayer),700,`Imagines ${pit(c.move).toLowerCase()}`)}
+  const B=brains[p-1],o=B.think(shown,p,'trained','parity').filter(o=>o.on.length);if(!o.length)return;const c=o[dream++%o.length];glow(c.on,B.drive(c.nb,p,c.res.nextPlayer),700,L(`Imagines ${pit(c.move).toLowerCase()}`,`${pit(c.move)}yu hayal ediyor`))}
 const view=()=>{const Z=zones[zone],w=$('net').clientWidth,h=$('net').clientHeight,q={angled:[-.55,.25,.8],front:[0,.1,1],side:[-1,.1,.02],top:[0,1,.02]}[angle];
   no.target.copy(Z.at);nc.position.copy(Z.at).add(new V(...q).normalize().multiplyScalar(Z.half/(.325*Math.min(1.25,w/h))+Z.half*(zone==='learn'?.35:.02)));no.update();
   for(const b of $('views3').children){const v=b.dataset.v;if(v!=='follow')b.setAttribute('aria-pressed',v===zone||v===angle)}};
@@ -240,7 +334,7 @@ $('views3').onclick=e=>{const v=e.target.dataset.v;if(!v)return;if(v==='follow')
 const halo=add(sc,new THREE.RingGeometry(.78,.86,56),new THREE.MeshBasicMaterial({color:lin('#f08a3a'),transparent:true,opacity:.9,depthWrite:false}),0,.02,0);halo.rotation.x=-Math.PI/2;halo.castShadow=false;
 let queue=[];
 function glow(on,drive,ms,label,soft){if(soft&&clock-onset<1.4)return;last=on&&on.length?[on,drive,ms,label]:null;firing=on||[];drv=firing.length?drive:null;if(label)marksL.push([clock,label]);
-  $('now').textContent=label?label.endsWith('?')?`Weighing ${label.slice(0,-1).toLowerCase()}`:label.endsWith('!')?`Chooses ${label.slice(0,-1).toLowerCase()}`:label:'Watching the seeds land';
+  const x=label&&label.slice(0,-1),land=()=>word(L('Watching the larvae land','Larvaların inişini izliyor'));$('now').textContent=!label?land():label.endsWith('?')?L(`Weighing ${x.toLowerCase()}`,`${x}yu tartıyor`):label.endsWith('!')?L(`Chooses ${x.toLowerCase()}`,`${x}yu seçiyor`):label;
   if(!drv){$('now').textContent='';return}onset=clock;until=clock+1;mbv.fill(0);toNext.v.fill(0);toDn.v.fill(0);
   netCells.forEach((ty,i)=>{const x=Math.max(0,(drv[ty]||0)*1.5-.5);if(Math.random()<x*1.4){const t=clock+Math.random()*.22;queue.push([t,'pn',i]);if(Math.random()<x)queue.push([t+.1+Math.random()*.08,'pn',i])}});
   for(const k of firing){const t=clock+.3+Math.random()*.28;queue.push([t,'kc',k]);if(Math.random()<.5)queue.push([t+.12,'kc',k])}}
@@ -250,12 +344,12 @@ function brainStep(t){const dt=Math.min(.25,(t-lastT)/1000)*(paused?0:Math.min(4
   while(spikes.length&&spikes[0][0]<clock-SPAN)spikes.shift();while(marksL.length&&marksL[0][0]<clock-SPAN)marksL.shift();while(count10.length&&count10[0]<clock-.5)count10.shift()}
 const SPAN=6,rc=$('raster'),rx=rc.getContext('2d');let numT=0;
 function drawRaster(t){const w=rc.clientWidth,h=rc.clientHeight,k=Math.min(2,devicePixelRatio||1);if(rc.width!==Math.round(w*k)){rc.width=Math.round(w*k);rc.height=Math.round(h*k)}
-  rx.setTransform(k,0,0,k,0,0);rx.clearRect(0,0,w,h);const L=104,Y=[[24,24],[52,62],[118,22],[144,34],[182,22]];rx.font='500 13px "IBM Plex Sans",sans-serif';rx.textBaseline='middle';
-  [['Inputs',LAY.pn[1]],['Kenyon cells',LAY.kc[1]],['Outputs',LAY.mbon[1]],['Next',LAY.next[1]],['Commands',LAY.dn[1]]].forEach(([n,c],i)=>{rx.fillStyle='#111416';rx.fillRect(L,Y[i][0],w-L,Y[i][1]);rx.fillStyle=c;rx.fillText(n,0,Y[i][0]+Y[i][1]/2)});
-  const X=c=>w-(clock-c)/SPAN*(w-L);
-  let end=-99;for(const [c,n] of marksL){const x=X(c);if(x<L)continue;rx.fillStyle='#ffffff55';rx.fillRect(x,18,1,h-18);if(x>end){rx.fillStyle='#fff';rx.fillText(n,x+3,10);end=x+rx.measureText(n).width+10}}
-  for(const [c,g,y,col] of spikes){const x=X(c);if(x<L)continue;const age=clock-c;rx.fillStyle=age<.12?'#fff':col;rx.fillRect(x-1,Y[g][0]+y*(Y[g][1]-2),age<.12?4:2.2,2.2)}
-  if(t-numT>200){numT=t;$('num').textContent=count10.length?`${new Set(spikes.filter(e=>e[1]===1&&e[0]>clock-.6).map(e=>e[2])).size} of ${WIRING.kc.length.toLocaleString('en')} Kenyon cells just fired`:'Quiet'}}
+  rx.setTransform(k,0,0,k,0,0);rx.clearRect(0,0,w,h);const X0=104,Y=[[24,24],[52,62],[118,22],[144,34],[182,22]];rx.font='500 13px Archivo,sans-serif';rx.textBaseline='middle';
+  [[L('Inputs','Girişler'),LAY.pn[1]],[L('Kenyon cells','Kenyon'),LAY.kc[1]],[L('Outputs','Çıkışlar'),LAY.mbon[1]],[L('Next','Sonraki'),LAY.next[1]],[L('Commands','Komutlar'),LAY.dn[1]]].forEach(([n,c],i)=>{rx.fillStyle='#111416';rx.fillRect(X0,Y[i][0],w-X0,Y[i][1]);rx.fillStyle=c;rx.fillText(n,0,Y[i][0]+Y[i][1]/2)});
+  const X=c=>w-(clock-c)/SPAN*(w-X0);
+  let end=-99;for(const [c,n] of marksL){const x=X(c);if(x<X0)continue;rx.fillStyle='#ffffff55';rx.fillRect(x,18,1,h-18);if(x>end){rx.fillStyle='#fff';rx.fillText(n,x+3,10);end=x+rx.measureText(n).width+10}}
+  for(const [c,g,y,col] of spikes){const x=X(c);if(x<X0)continue;const age=clock-c;rx.fillStyle=age<.12?'#fff':col;rx.fillRect(x-1,Y[g][0]+y*(Y[g][1]-2),age<.12?4:2.2,2.2)}
+  if(t-numT>200){numT=t;const a=new Set(spikes.filter(e=>e[1]===1&&e[0]>clock-.6).map(e=>e[2])).size,b=WIRING.kc.length.toLocaleString(cfg.lang);$('num').textContent=count10.length?L(`${a} of ${b} Kenyon cells just fired`,`${b} Kenyon hücresinden ${a} tanesi az önce ateşlendi`):L('Quiet','Sessiz')}}
 let slow=false;$('slow').onclick=e=>{slow=!slow;e.target.setAttribute('aria-pressed',slow)};
 let netCells=[];
 function drawNet(t){if(!nets.kc)return;const T=tint.value.set(FLY[shownFly()-1].c);{const m=Math.min(T.r,T.g,T.b)*.7;T.r-=m;T.g-=m;T.b-=m;const z=1/Math.max(T.r,T.g,T.b);T.multiplyScalar(z);halo.material.color.set(FLY[shownFly()-1].c).convertSRGBToLinear()}const w=$('net').clientWidth,h=$('net').clientHeight,c=new THREE.Color();
@@ -265,8 +359,8 @@ function drawNet(t){if(!nets.kc)return;const T=tint.value.set(FLY[shownFly()-1].
 {let dx,dy;const c=$('brain');c.addEventListener('pointerdown',e=>{dx=e.clientX;dy=e.clientY});c.addEventListener('pointerup',e=>{if(!nets.kc||Math.hypot(e.clientX-dx,e.clientY-dy)>5)return;
   const r=c.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top,m=new THREE.Matrix4().multiplyMatrices(nc.projectionMatrix,nc.matrixWorldInverse).elements;let best=1e9,hit=null;
   for(const [name,n] of Object.entries(nets)){if(!n.mesh.visible)continue;const A=n.A;for(let i=0,j=0;j<A.length;i++,j+=3){const x=A[j],y=A[j+1],z=A[j+2],q=m[3]*x+m[7]*y+m[11]*z+m[15];if(q<=0)continue;const u=((m[0]*x+m[4]*y+m[8]*z+m[12])/q+1)/2*r.width-X,v=(1-(m[1]*x+m[5]*y+m[9]*z+m[13])/q)/2*r.height-Y,g=n.I[i*4],s=u*u+v*v-(clock-n.px[g*4+3]<.8?60:0);if(s<best){best=s;hit=[name,g]}}}
-  if(!hit||best>150){$('who').textContent='No neuron there. Try closer to a branch.';return}const [k,g]=hit;
-  $('who').textContent=k==='kc'?`Kenyon cell ${WIRING.kcType[g]}, body ID ${WIRING.kc[g]}`:k==='mbon'?`Output neuron ${WIRING.mbonType[g]}, body ID ${WIRING.mbon[g]}`:k==='pn'?`Input neuron ${WIRING.pn[netCells[g]].type}`:k==='next'?`Next neuron ${WIRING.nextType[g]}, body ID ${WIRING.next[g]}`:k==='dn'?`Descending neuron ${WIRING.dnType[g]}, body ID ${WIRING.dn[g]}`:k==='bg'?'Another neuron, shown for shape only. It never lights up here.':k==='apl'?'APL, the neuron that keeps most Kenyon cells quiet':'Dopamine neuron, which teaches in a real fly. Not used during play.'})}
+  if(!hit||best>150){who(()=>L('No neuron there. Try closer to a branch.','Orada nöron yok. Bir dala daha yakın dene.'));return}const [k,g]=hit;
+  who(()=>{const id=n=>L(', body ID ',', gövde no ')+n;return k==='kc'?L('Kenyon cell ','Kenyon hücresi ')+WIRING.kcType[g]+id(WIRING.kc[g]):k==='mbon'?L('Output neuron ','Çıkış nöronu ')+WIRING.mbonType[g]+id(WIRING.mbon[g]):k==='pn'?L('Input neuron ','Giriş nöronu ')+WIRING.pn[netCells[g]].type:k==='next'?L('Next neuron ','Sonraki nöron ')+WIRING.nextType[g]+id(WIRING.next[g]):k==='dn'?L('Descending neuron ','Bedene inen nöron ')+WIRING.dnType[g]+id(WIRING.dn[g]):k==='bg'?L('Another neuron, shown for shape only. It never lights up here.','Başka bir nöron, sadece şekil için gösteriliyor. Burada hiç yanmaz.'):k==='apl'?L('APL, the neuron that keeps most Kenyon cells quiet','APL, Kenyon hücrelerinin çoğunu susturan nöron'):L('Dopamine neuron, which teaches in a real fly. Not used during play.','Dopamin nöronu, gerçek sinekte öğretmenlik yapar. Oyunda kullanılmaz.')})})}
 // ---------- motion ----------
 function step(f,t){
   if(!f.m){f.h=Math.max(0,f.h-.06);return}
@@ -286,89 +380,148 @@ function hum(on){if(!ac)return;vol.gain.setTargetAtTime(on&&$('buzz').getAttribu
 $('buzz').onclick=e=>{const on=e.target.getAttribute('aria-pressed')!=='true';e.target.setAttribute('aria-pressed',on);try{if(!ac){ac=new AudioContext();const o=ac.createOscillator(),l=ac.createBiquadFilter();vol=ac.createGain();vol.gain.value=0;o.type='sawtooth';o.frequency.value=205;l.type='lowpass';l.frequency.value=900;o.connect(l).connect(vol).connect(ac.destination);o.start()}ac.resume()}catch(x){}if(!on)hum(false)};
 
 // ---------- move bars ----------
-const pit=i=>`Pit ${i%(E.K+1)+1}`,drawBrain=(o,label,p,ms)=>{if(!p||focus&&focus!==p)return;glow(o&&o.on,o&&o.on.length?brains[p-1].drive(o.nb,p,o.res.nextPlayer):null,ms,label)};
-// between decisions the fly on screen keeps reacting to the board as each seed lands
+let optsF=()=>'';const putOpts=f=>{if(f)optsF=f;$('opts').innerHTML=optsF()};
+const pit=i=>L(`Pit ${i%(E.K+1)+1}`,`${i%(E.K+1)+1}. kuyu`),drawBrain=(o,label,p,ms)=>{if(!p||focus&&focus!==p)return;glow(o&&o.on,o&&o.on.length?brains[p-1].drive(o.nb,p,o.res.nextPlayer):null,ms,label)};
+// between decisions the fly on screen keeps reacting to the board as each larva lands
 const watch=(p,label)=>react(label,!label);
 function showOpts(o,upto,best){const lo=Math.min(...o.map(x=>x.score)),hi=Math.max(...o.map(x=>x.score));
-  $('opts').innerHTML=o.map((x,i)=>i>upto?'':`<div class="opt${x===best?' best':''}"><span>Pit ${x.move%(E.K+1)+1}</span><div><i style="width:${hi>lo?8+92*(x.score-lo)/(hi-lo):100}%"></i></div><span>${x.score>=0?'+':'−'}${Math.abs(x.score).toFixed(1)}</span></div>`).join('')}
+  putOpts(()=>o.map((x,i)=>i>upto?'':`<div class="opt${x===best?' best':''}"><span>${pit(x.move)}</span><div><i style="width:${hi>lo?8+92*(x.score-lo)/(hi-lo):100}%"></i></div><span>${x.score>=0?'+':'−'}${Math.abs(x.score).toFixed(1)}</span></div>`).join(''))}
 
 // ---------- game ----------
-const name=p=>cfg.kinds[p-1]==='you'?`You (${FLY[p-1].n})`:FLY[p-1].n,isYou=p=>cfg.kinds[p-1]==='you';
-const sp=t=>t.replace(/[DZ]\. [a-z]+/g,m=>`<i class="sp">${m}</i>`),say=t=>{$('say').innerHTML=sp(t)};
+const name=p=>cfg.kinds[p-1]==='you'?L('You','Sen')+` (${FLY[p-1].n})`:FLY[p-1].n,isYou=p=>cfg.kinds[p-1]==='you';
+let sayF=()=>'',hintF=null;const sp=t=>word(t).replace(/[DZ]\. [a-z]+/g,m=>`<i class="sp">${m}</i>`),hint=f=>{if(f!==undefined)hintF=f;$('hint').innerHTML=hintF?sp(hintF()):''},say=f=>{if(f){sayF=f;$('say').classList.remove('end')}$('say').innerHTML=sp(sayF())};
 function panel(){
-  $('count').innerHTML=[2,3,4,5].map(n=>`<button data-n="${n}" aria-pressed="${n===cfg.n}">${n} players</button>`).join('');
-  $('seats').innerHTML=FLY.slice(0,cfg.n).map(({n,c},i)=>`<div class="seat" id="s${i+1}"><i style="background:${c}"></i><i class="sp" style="all:unset;font:italic 500 16px IBM Plex Serif,Georgia,serif;grid-column:2/4">${n}</i><b id="v${i+1}">0</b><select id="k${i}" aria-label="Who plays ${n}">${Object.keys(KINDS).map(k=>`<option value="${k}"${cfg.kinds[i]===k?' selected':''}>${KINDS[k]}</option>`).join('')}</select><button class="eye" data-eye="${i+1}" aria-pressed="${focus===i+1}">See brain</button></div>`).join('');
-  $('extra').checked=cfg.extra;$('speed').value=cfg.speed}
-function marks(){for(let p=1;p<=E.N;p++){$('v'+p).textContent=shown[E.ownStoreIdx(p)];$('s'+p).classList.toggle('on',p===turn&&!over)}$('undo').disabled=!past.some(h=>isYou(h.turn))}
+  $('count').innerHTML=[2,3,4,5].map(n=>`<button data-n="${n}" aria-pressed="${n===cfg.n}">${n} ${L('players','oyuncu')}</button>`).join('');
+  $('seats').innerHTML=FLY.slice(0,cfg.n).map(({n,c},i)=>`<div class="seat" id="s${i+1}" style="--c:${c}"><span class="nm">${n}</span><b id="v${i+1}">0</b><span class="pt" id="pt${i+1}"></span><select id="k${i}" aria-label="${L('Who plays '+n,n+' kim olsun')}">${Object.keys(KINDS).map(k=>`<option value="${k}"${cfg.kinds[i]===k?' selected':''}>${L(...KINDS[k])}</option>`).join('')}</select><button class="eye" data-eye="${i+1}" aria-pressed="${focus===i+1}">${L('See brain','Beynini gör')}</button></div>`).join('');
+  $('score').innerHTML=FLY.slice(0,cfg.n).map(({n,c},i)=>`<span id="c${i+1}" style="--c:${c}" title="${n}">${cfg.n>3?'':n}<b></b></span>`).join('');
+  $('speed').value=cfg.speed}
+// a match is five sets: 1 point for a set, shared when treasuries are equal
+const SETS=5;let setNo=1,base=[0,0,0,0,0],pts=[0,0,0,0,0];const half=x=>(x%1?(x>1?Math.floor(x):'')+(x%1===.5?'½':(x%1).toFixed(2).slice(1)):String(x))+L(x===1||x===.5?' pt':' pts',' puan');
+function newMatch(){setNo=1;base=[0,0,0,0,0];start()}
+function nextSet(){setNo++;base=pts.slice();start()}
+function marks(){$('setno').textContent=L(`Set ${setNo} of ${SETS}`,`Set ${setNo} / ${SETS}`);$('next').hidden=!(over&&setNo<SETS);for(let p=1;p<=E.N;p++)$('pt'+p).textContent=half(pts[p-1]);for(let p=1;p<=E.N;p++){$('v'+p).textContent=shown[E.ownStoreIdx(p)];$('s'+p).classList.toggle('on',p===turn&&!over);const c=$('c'+p);c.classList.toggle('on',p===turn&&!over);c.lastChild.textContent=shown[E.ownStoreIdx(p)]}
+  $('go').hidden=!(over&&(setNo===SETS||cfg.kinds.slice(0,E.N).includes('you')));$('go').textContent=setNo<SETS?L('Next set','Sonraki set'):L('New match','Yeni maç');$('undo').disabled=!past.some(h=>isYou(h.turn))}
 function build(){
-  E=makeConfig({numPlayers:cfg.n,pitsPerPlayer:6,stonesPerPit:4,captureParity:'even',terminationMode:'klasik',grantExtraTurn:cfg.extra});
-  brains=WEIGHTS[cfg.n+(cfg.extra?'x':'')].map((w,f)=>{const B=makeBrain(E,1000+cfg.n+100*f,WIRING),s=atob(w.w);for(let i=0;i<s.length;i++)B.w[i]=(s.charCodeAt(i)<<24>>24)*w.scale;return B});
+  E=makeConfig({numPlayers:cfg.n,pitsPerPlayer:6,stonesPerPit:4});
+  brains=WEIGHTS[cfg.n].map((w,f)=>{const B=makeBrain(E,1000+cfg.n+100*f,WIRING),s=atob(w.w);for(let i=0;i<s.length;i++)B.w[i]=(s.charCodeAt(i)<<24>>24)*w.scale;return B});
   flies=[];for(let p=1;p<=E.N;p++)flies.push({p,...home(p),h:0,load:0,m:null});backdrop()}
 const home=p=>{const q=perch(p);return{x:q.x,y:q.y,a:q.a}};
 function start(s){
-  run++;if(focus>cfg.n)focus=0;hum(false);loose=[];hot=null;over=false;choose=null;$('pits').innerHTML='';build();
-  board=s?s.board.slice():E.newBoard();shown=board.slice();turn=s?s.turn:1+Math.floor(Math.random()*E.N);past=s?s.past||[]:[];panel();marks();drawBrain();$('opts').innerHTML='';
+  run++;pts=base.slice();if(focus>cfg.n)focus=0;hum(false);loose=[];hot=null;over=false;choose=null;aim=-1;helping=false;advice=null;$('ask').hidden=true;hint(null);$('pits').innerHTML='';build();
+  board=s?s.board.slice():E.newBoard();shown=board.slice();turn=s?s.turn:1+Math.floor(Math.random()*E.N);past=s?s.past||[]:[];panel();marks();drawBrain();putOpts(()=>'');
   if(turn<0)finish();else loop(run)}
 function sowPath(b,p,m){const own=E.ownStoreIdx(p),out=[];let n=b[m],i=m;const keep=n>1;if(keep)n--;while(n){i=E.nextIndex(i);if(E.isStore(i)&&i!==own)continue;out.push(i);n--}return{keep,out}}
+// what a move would do, shown before you play it
+function foresee(i,tap){const p=turn,nb=board.slice(),q=E.applyMove(nb,p,i),z=q.lastIndex,w=E.playerOfIdx(z),n=z%(E.K+1)+1,c=q.capturedAmount;aim=z;
+  hint(()=>`${pit(i)}: `+(q.gameOver?L('this ends the set.','bu hamle seti bitirir.'):q.extraTurn?L('ends in your treasury, you play again.','hazinende biter, tekrar oynarsın.'):c?L(`you take ${c} larvae.`,`${c} larva alırsın.`):w===p?L(`ends in your pit ${n}.`,`senin ${n}. kuyunda biter.`):L(`ends in pit ${n} of ${FLY[w-1].n}.`,`${FLY[w-1].n} ${n}. kuyusunda biter.`))+(tap?L(' Tap again to play.',' Oynamak için tekrar dokun.'):''))}
+// the number of pieces shows only for the hole under the cursor, or the one tapped or focused
+function holeAt(e){const b=cv.getBoundingClientRect(),X=e.clientX-b.left,Y=e.clientY-b.top,xy=v=>{v.project(cam);return[(v.x+1)/2*b.width,(1-v.y)/2*b.height]};let hit=-1,near=1e9;
+  for(let i=0;i<E.TOTAL_POS;i++){const c=place(i),q=at(c),[x,y]=xy(q.clone()),[x2]=xy(q.clone().add(new V(c.r*U,0,0))),d=Math.hypot(x-X,y-Y);if(d<Math.max(e.pointerType==='touch'?22:12,Math.abs(x2-x)*1.1)&&d<near){near=d;hit=i}}return hit}
+$('stage').addEventListener('pointermove',e=>{if(e.pointerType!=='touch')peek=holeAt(e)});$('stage').addEventListener('pointerdown',e=>{peek=holeAt(e)});$('stage').addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')peek=-1});
+let touch=false,armed=-1;
 function pick(p,id){return new Promise(ok=>{
-  const mv=E.getValidMoves(board,p);
-  $('pits').innerHTML=mv.map(i=>{return`<button data-i="${i}" aria-label="Pit ${i%(E.K+1)+1}, ${board[i]} seeds"></button>`}).join('');
-  choose=i=>{if(id!==run||paused)return;choose=null;$('pits').innerHTML='';ok(i)}})}
-$('pits').onclick=e=>{const b=e.target.closest('button');if(b&&choose)choose(+b.dataset.i)};
+  const mv=E.getValidMoves(board,p);armed=-1;$('ask').hidden=false;
+  $('pits').innerHTML=mv.map(i=>`<button data-i="${i}" aria-label="${word(`${pit(i)}, ${board[i]} ${L('larvae','larva')}`)}"></button>`).join('');
+  choose=i=>{if(id!==run||paused)return;choose=null;aim=-1;helping=false;advice=null;$('ask').hidden=true;hint(null);$('pits').innerHTML='';ok(i)}})}
+$('pits').onpointerdown=e=>{touch=e.pointerType==='touch'};
+$('pits').onclick=e=>{const b=e.target.closest('button');if(!b||!choose||paused)return;const i=+b.dataset.i;if(touch&&e.detail&&armed!==i){armed=i;foresee(i,true);return}choose(i)};
+$('pits').addEventListener('focusin',e=>{const b=e.target.closest('button');if(b&&choose&&!touch){peek=+b.dataset.i;foresee(peek)}});
+$('pits').onpointerover=e=>{const b=e.target.closest('button');if(b&&choose&&e.pointerType!=='touch')foresee(+b.dataset.i)};
+$('pits').onpointerout=e=>{if(choose&&e.pointerType!=='touch'){aim=-1;if(!helping)hint(advice)}};
+// a trained fly looks at your board with this seat's network and suggests a move
+let advice=null;
+$('ask').onclick=async()=>{const me=choose,id=run,p=turn;if(!me||helping||paused)return;if(focus)look(0);helping=true;title();hint(()=>L('A trained fly is thinking about your board.','Eğitimli bir sinek senin tahtanı düşünüyor.'));
+  const B=brains[p-1],o=B.think(board,p,'trained','parity');B.plan(o,p,250,E.N===2?6:3);const c=B.best(o,Math.random),on=()=>choose===me&&id===run;
+  for(let i=0;i<o.length;i++){hot=o[i].move;drawBrain(o[i],o[i].on.length?pit(o[i].move)+'?':'',p,1100/cfg.speed);showOpts(o,i);await live(id,wait(1100));if(!on())return}
+  drawBrain(c,c.on.length?pit(c.move)+'!':'',p,1200/cfg.speed);showOpts(o,99,c);hot=c.move;helping=false;advice=()=>L(`A trained fly would play pit ${c.move%(E.K+1)+1}.`,`Eğitimli bir sinek ${pit(c.move)}yu oynardı.`);title();hint(advice)};
 async function loop(id){
   while(turn>0){
     marks();const p=turn,f=flies[p-1],kind=cfg.kinds[p-1];let mv;
-    if(kind==='you'){say(`Your turn, ${FLY[p-1].n}. Pick a pit.`);title();drawBrain();$('opts').innerHTML='<p>The flies are waiting.</p>';mv=await pick(p,id)}
+    if(kind==='you'){say(()=>L(`Your turn, ${FLY[p-1].n}. Pick a pit.`,`Sıra sende, ${FLY[p-1].n}. Bir kuyu seç.`));title();drawBrain();putOpts(()=>`<p>${L('The flies are waiting.','Sinekler bekliyor.')}</p>`);advice=null;mv=await pick(p,id)}
     else{
-      say(`${name(p)} is thinking.`);title();
-      const B=brains[p-1],o=B.think(board,p,kind,'parity');let c=kind==='random'?o[Math.floor(Math.random()*o.length)]:B.best(o,Math.random);
-      if(kind==='random'){drawBrain();$('opts').innerHTML='';await live(id,wait(500))}
+      say(()=>`${name(p)} ${L('is thinking.','düşünüyor.')}`);title();
+      const B=brains[p-1],o=B.think(board,p,kind,'parity');if(kind==='trained')B.plan(o,p,250,E.N===2?6:3);let c=kind==='random'?o[Math.floor(Math.random()*o.length)]:B.best(o,Math.random);
+      if(kind==='random'){drawBrain();putOpts(()=>'');await live(id,wait(500))}
       else for(let i=0;i<o.length;i++){hot=o[i].move;drawBrain(o[i],o[i].on.length?pit(o[i].move)+'?':'',p,1100/cfg.speed);showOpts(o,i);await live(id,wait(kind==='trained'?1600:200))}
       if(kind!=='random'){drawBrain(c,c.on.length?pit(c.move)+'!':'',p,1200/cfg.speed);showOpts(o,99,c)}hot=c.move;await live(id,wait(kind==='trained'?1600:300));mv=c.move}
     past.push({board:board.slice(),turn:p});if(past.length>200)past.shift();
     const nb=board.slice(),res=E.applyMove(nb,p,mv,'parity'),path=sowPath(board,p,mv);
-    say(`${name(p)} ${isYou(p)?'pick':'picks'} pit ${mv%(E.K+1)+1}.`);hot=null;hum(true);
+    say(()=>L(`${name(p)} ${isYou(p)?'pick':'picks'} pit ${mv%(E.K+1)+1}.`,`${name(p)} ${pit(mv)}yu ${isYou(p)?'seçtin':'seçti'}.`));hot=null;hum(true);
     await live(id,goTo(f,place(mv)));f.load=path.out.length;shown[mv]=path.keep?1:0;await live(id,wait(120));
     for(const i of path.out){await live(id,goTo(f,place(i)));shown[i]++;f.load--;marks();watch(p,'')}
-    if(res.captured){const l=res.lastIndex;say(`${name(p)} ${isYou(p)?'take':'takes'} ${res.capturedAmount} seeds from ${FLY[E.playerOfIdx(l)-1].n}!`);await live(id,wait(260));f.load=shown[l];shown[l]=0;await live(id,goTo(f,place(E.ownStoreIdx(p))));shown[E.ownStoreIdx(p)]+=f.load;f.load=0;marks();watch(p,'Capture');await live(id,wait(150))}
+    if(res.captured){const [l,o]=res.takenFrom,own=E.ownStoreIdx(p);say(()=>{const y=isYou(p),a=name(p),n=res.capturedAmount,q=FLY[E.playerOfIdx(o===undefined?l:o)-1].n;return o===undefined?L(`${a} ${y?'make':'makes'} it even and ${y?'take':'takes'} ${n} larvae from ${q}!`,`${a} çift ${y?'yaptın':'yaptı'} ve ${q} kuyusundan ${n} larva ${y?'aldın':'aldı'}!`):L(`Last larva in an empty pit: ${a} ${y?'take':'takes'} it and ${n-1} from ${q} opposite!`,`Son larva boş kuyuda: ${a} onu ve karşıdaki ${q} kuyusundan ${n-1} larva ${y?'aldın':'aldı'}!`)});await live(id,wait(260));
+      for(const i of res.takenFrom){await live(id,goTo(f,place(i)));f.load+=shown[i];shown[i]=0;marks()}await live(id,goTo(f,place(own)));shown[own]+=f.load;f.load=0;marks();watch(p,L('Capture','Kazanç'));await live(id,wait(150))}
     await live(id,goTo(f,home(p),true));hum(false);
-    if(res.gameOver){await sweep(id)}
+    if(res.gameOver){await sweep(id,res.finisher)}
     if(shown.some((v,i)=>v!==nb[i]))console.error('animation differs from engine',shown,nb);
     board=nb;shown=nb.slice();turn=res.nextPlayer;
-    if(res.extraTurn&&turn>0){say(`${name(p)} ${isYou(p)?'get':'gets'} another turn.`);await live(id,wait(450))}
+    if(res.extraTurn&&turn>0){say(()=>L(`Last larva in the treasury: ${name(p)} ${isYou(p)?'play':'plays'} again.`,`Son larva hazinede: ${name(p)} tekrar ${isYou(p)?'oynuyorsun':'oynuyor'}.`));await live(id,wait(450))}
   }
   finish()}
-async function sweep(id){
-  say('No seeds left to move. Everyone keeps their own side.');const t=performance.now(),d=still?1:700/pace(),add=[];
-  for(let i=0;i<E.TOTAL_POS;i++)if(!E.isStore(i)&&shown[i]){const s=E.ownStoreIdx(E.playerOfIdx(i));for(let k=0;k<shown[i];k++)loose.push({a:place(i),b:place(s),t:t+k*(still?0:60/pace()),d});add[s]=(add[s]||0)+shown[i];shown[i]=0}
+async function sweep(id,q){
+  say(()=>L(`${name(q)} ${isYou(q)?'have':'has'} no larvae left. The set ends, and ${isYou(q)?'you take':'they take'} everything still on the board.`,`${name(q)}: kuyularda larva kalmadı. Set bitti, tahtada kalan her şeyi ${isYou(q)?'sen alıyorsun':'o alıyor'}.`));await live(id,wait(700));const t=performance.now(),d=still?1:700/pace(),add=[];
+  for(let i=0;i<E.TOTAL_POS;i++)if(!E.isStore(i)&&shown[i]){const s=E.ownStoreIdx(q);for(let k=0;k<shown[i];k++)loose.push({a:place(i),b:place(s),t:t+k*(still?0:60/pace()),d});add[s]=(add[s]||0)+shown[i];shown[i]=0}
   await live(id,wait(1700));loose=[];add.forEach((n,s)=>{shown[s]+=n})}
-function finish(){over=true;marks();title();const s=E.getScores(shown).slice(1),m=Math.max(...s),w=s.map((v,i)=>v===m?i+1:0).filter(Boolean);
-  say(w.length>1?`${w.map(name).join(' and ')} share the win with ${m} seeds.`:`${name(w[0])} ${isYou(w[0])?'win':'wins'} with ${m} seeds!`);
-  const id=run;if(!still)(async()=>{for(;;)for(const p of w){const c=home(p),a=Math.random()*TAU;await live(id,goTo(flies[p-1],{x:c.x+.05*Math.cos(a),y:c.y+.05*Math.sin(a),a}));}})()}
+function finish(){over=true;let champs=null;const s=E.getScores(shown).slice(1),m=Math.max(...s),w=s.map((v,i)=>v===m?i+1:0).filter(Boolean);
+  for(const p of w)pts[p-1]+=1/w.length;marks();title();
+  const n=setNo,both=a=>a.map(name).join(L(' and ',' ve ')),you=a=>a.length===1&&isYou(a[0]);let tail=()=>'';const line=()=>(w.length>1?L(`${both(w)} share set ${n} with ${m} larvae each.`,`${both(w)} ${n}. seti ${m} larvayla paylaştı.`):L(`${both(w)} ${you(w)?'win':'wins'} set ${n} with ${m} larvae!`,`${both(w)} ${n}. seti ${m} larvayla ${you(w)?'kazandın':'kazandı'}!`))+tail();
+  if(setNo===SETS){const t=pts.slice(0,E.N),b=Math.max(...t),c=t.map((v,i)=>v>b-.01?i+1:0).filter(Boolean);champs=c;tail=()=>c.length>1?L(` The match is a draw between ${both(c)}.`,` Maç berabere: ${both(c)}.`):L(` ${both(c)} ${you(c)?'win':'wins'} the match with ${half(b)}!`,` ${both(c)} maçı ${half(b)}la ${you(c)?'kazandın':'kazandı'}!`)}
+  else if(!cfg.kinds.slice(0,E.N).includes('you')){const id=run;wait(5000).then(()=>{if(id===run)nextSet()})}
+  say(line);if(setNo===SETS)$('say').classList.add('end');
+  // the winner dances the way male fruit flies court: one wing out, humming, stepping round in an arc
+  for(const p of champs||w)flies[p-1].dance=true}
 
 // ---------- controls ----------
-$('count').onclick=e=>{const n=+e.target.dataset.n;if(n){cfg.n=n;keep();start()}};
+const foot=[];function layout(){document.documentElement.lang=cfg.lang;for(const b of $('table').children)if(b.dataset.t){b.setAttribute('aria-pressed',b.dataset.t===cfg.board);b.textContent=L(...TABLE[b.dataset.t].name)}
+  for(const b of $('lang').children)if(b.dataset.g)b.setAttribute('aria-pressed',b.dataset.g===cfg.lang);
+  for(const e of document.querySelectorAll('[data-tr]')){if(!e.dataset.en)e.dataset.en=e.textContent;e.textContent=L(e.dataset.en,e.dataset.tr)}
+  for(const e of document.querySelectorAll('[data-tra]')){if(!e.dataset.ena)e.dataset.ena=e.getAttribute('aria-label');e.setAttribute('aria-label',L(e.dataset.ena,e.dataset.tra))}
+  if(!foot.length)for(const f of document.querySelectorAll('footer')){const w=document.createTreeWalker(f,4);while(w.nextNode())if(/larva/i.test(w.currentNode.data))foot.push([w.currentNode,w.currentNode.data])}
+  for(const f of document.querySelectorAll('footer'))f.hidden=f.dataset.l!==cfg.lang;for(const[n,t]of foot)n.data=word(t);
+  for(const b of $('layers').children)b.textContent=L(LAY[b.dataset.l][0],LAYTR[b.dataset.l]);grows();steps();who();
+  const a=L(...TABLE[cfg.board].at);$('sub').textContent=L(`Drosophilid flies at ${a}, each with its own network on real fly brain wiring.`,`Meyve sinekleri ${a} başında. Her birinin kendi ağı, gerçek sinek beyni bağlantılarıyla çalışıyor.`)+(cfg.board==='petri'?L(' The pale dab in the middle is yeast paste, a favourite food of flies.',' Ortadaki açık renkli parça maya ezmesi, sineklerin en sevdiği yiyeceklerden.'):'');$('c').setAttribute('aria-label',L(`3D mancala board on ${a}, with flies`,`3B mangala tahtası: ${a} ve sinekler`))}
+$('table').insertAdjacentHTML('beforeend',Object.keys(TABLE).map(k=>`<button data-t="${k}"></button>`).join(''));
+const redo=()=>{layout();panel();marks();title();say();hint();putOpts();$('pause').textContent=paused?L('Resume','Devam et'):L('Pause','Duraklat');for(const b of $('pits').children)b.setAttribute('aria-label',word(`${pit(+b.dataset.i)}, ${board[+b.dataset.i]} ${L('larvae','larva')}`))};
+$('lang').onclick=e=>{const g=e.target.dataset.g;if(!g||g===cfg.lang)return;cfg.lang=g;keep();redo()};
+// the short guide: three little drawings
+function steps(){const cup=(x,r,n,add,ring)=>`<circle cx="${x}" cy="40" r="${r}" fill="#8a5a26" stroke="${ring||'#d8703f'}" stroke-width="${ring?4:2}"/>`+Array.from({length:n+add},(_,i)=>{const a=i*2.4,d=r*.3*Math.sqrt(i);return`<ellipse cx="${x+d*Math.cos(a)}" cy="${40+d*Math.sin(a)}" rx="5.5" ry="2.6" transform="rotate(${i*50} ${x+d*Math.cos(a)} ${40+d*Math.sin(a)})" fill="${i<n?'#f3ead0':'#ff5a66'}"/>`}).join('');
+  const box=g=>`<svg viewBox="0 0 260 80" aria-hidden="true">${g}</svg>`;
+  $('steps').innerHTML=[[cup(32,24,1,0)+cup(96,24,4,1)+cup(160,24,4,1)+cup(224,24,4,1),L('Sow','Dağıt'),L('Pick one of your pits. One larva stays, the others go one by one into the next pits, anticlockwise.','Kuyularından birini seç. Bir larva yerinde kalır, diğerleri saat yönünün tersine sıradaki kuyulara birer birer dağılır.')],
+    [cup(32,24,1,0)+cup(96,24,4,1)+cup(190,36,3,1,'#f3ead0'),L('Fill your treasury','Hazineni doldur'),L('If the last larva lands in your own treasury, you play again.','Son larva kendi hazinene düşerse tekrar oynarsın.')],
+    [cup(64,24,3,1,'#d9b13b')+'<path d="M100 40h46m-9-8 9 8-9 8" fill="none" stroke="#ece9e2" stroke-width="3"/>'+cup(200,36,4,0,'#f3ead0'),L('Make it even','Çift yap'),L("If the last larva makes a rival's pit even, you take them all. The most larvae wins.",'Son larva rakip kuyudaki sayıyı çift yaparsa hepsini alırsın. En çok larvası olan kazanır.')]].map(([g,h,t])=>`<li>${box(g)}<h3>${h}</h3><p>${word(t)}</p></li>`).join('')}
+let wasPaused=false;const openGuide=()=>{wasPaused=paused;setPause(true);$('guide').showModal()};
+$('guideb').onclick=openGuide;$('guide').onclose=()=>{setPause(wasPaused);keep()};$('watch').onclick=()=>$('guide').close();
+$('play').onclick=()=>{wasPaused=false;$('guide').close();setPause(false);cfg.n=2;cfg.kinds[0]='you';if(cfg.kinds[1]==='you')cfg.kinds[1]='trained';keep();newMatch()};
+$('go').onclick=()=>{setPause(false);setNo<SETS?nextSet():newMatch()};
+$('table').onclick=e=>{const t=e.target.dataset.t;if(!t||t===cfg.board)return;cfg.board=t;keep();layout();backdrop();say();hint();title()};
+// one view over the whole window; Escape or Close brings the page back
+const grows=()=>{for(const b of document.querySelectorAll('.grow'))b.textContent=big===b.parentNode.id?L('Close','Kapat'):L('Expand','Büyüt')};
+function enlarge(v){const was=big;big=big===v?'':v;for(const k of['stage','net']){$(k).classList.toggle('big',big===k);const b=$(k).querySelector('.grow');b.setAttribute('aria-expanded',big===k)}grows();document.body.classList.toggle('bignet',big==='net');document.body.classList.toggle('bigany',!!big);size();if(v==='net'||was==='net')view()}
+for(const b of document.querySelectorAll('.grow'))b.onclick=()=>enlarge(b.parentNode.id);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&big)enlarge(big)});
+$('count').onclick=e=>{const n=+e.target.dataset.n;if(n){cfg.n=n;keep();newMatch()}};
 $('seats').onclick=e=>{const p=+e.target.dataset.eye;if(p)look(focus===p?0:p)};
 $('seats').onchange=e=>{const i=+e.target.id.slice(1),was=turn===i+1&&!over;cfg.kinds[i]=e.target.value;keep();if(was)start({board,turn,past});else marks();title()};
-$('new').onclick=()=>{setPause(false);start()};
-const setPause=v=>{paused=v;$('pause').textContent=v?'Resume':'Pause';if(v)hum(false)};
+$('new').onclick=()=>{setPause(false);newMatch()};$('next').onclick=()=>{setPause(false);nextSet()};
+const setPause=v=>{paused=v;$('pause').textContent=v?L('Resume','Devam et'):L('Pause','Duraklat');if(v)hum(false)};
 $('pause').onclick=()=>setPause(!paused);
 $('undo').onclick=()=>{let h;while((h=past.pop())&&!isYou(h.turn));if(h){setPause(false);start({board:h.board,turn:h.turn,past})}};
-$('extra').onchange=e=>{cfg.extra=e.target.checked;keep();start()};
 $('speed').oninput=e=>{cfg.speed=+e.target.value;keep()};
-const keep=()=>{try{localStorage.setItem('flymancala3',JSON.stringify(cfg))}catch(x){}};
+const keep=()=>{try{localStorage.setItem('flymancala4',JSON.stringify(cfg))}catch(x){}};
 function size(){for(const [el,re,ca] of [['stage',gl,cam],['net',ng,nc]]){const w=$(el).clientWidth,h=$(el).clientHeight;re.setPixelRatio(Math.min(devicePixelRatio||1,1.75)*quality);re.setSize(w,h,false);ca.aspect=w/h;ca.fov=el==='stage'?(w/h<1?38/Math.max(w/h,.55):38):36;ca.updateProjectionMatrix()}}
-const ro=new ResizeObserver(size);ro.observe($('stage'));ro.observe($('net'));io.observe($('stage'));io.observe($('net'));io.observe($('live'));
-if(document.fonts&&document.fonts.load)document.fonts.load('600 54px "IBM Plex Sans"').then(()=>{for(const k in digits)delete digits[k]}).catch(()=>{});
-{const s=document.createElement('script');s.src='brain-data.js';s.onload=()=>{netCells=BRAINDATA.cells.pn;loadNet(BRAINDATA)};s.onerror=()=>{$('who').textContent='The neuron file did not load. The game still works.'};document.body.append(s)}
-$('bars').innerHTML=[2,3,4,5].map(n=>{const w=WEIGHTS[n],a=w.reduce((s,f)=>s+f.trained_vs_greedy.win,0)/n;return`<div class="bar"><span>${n} players</span><div><i style="width:${a}%"></i><u style="left:${w[0].chance}%"></u></div><span>${Math.round(a)}%</span></div>`}).join('');
-$('barnote').textContent=`Each figure is the average of the flies at the table, with ${WEIGHTS[2][0].evalGames.toLocaleString('en')} test games each and no extra turns, with everyone making a random move 2% of the time. A control brain with the same cells but shuffled inputs did about as well (${[2,3,4,5].map(n=>Math.round(WEIGHTS[n].shuffled)+'%').join(', ')}), so the real layout gives no clear advantage at mancala.`;
+const ro=new ResizeObserver(size);ro.observe($('stage'));ro.observe($('net'));io.observe($('stage'));io.observe($('net'));io.observe($('live'));io.observe($('flies0'));io.observe($('flies1'));
+if(document.fonts&&document.fonts.load)document.fonts.load('700 62px "Archivo"').then(()=>{for(const k in digits)delete digits[k]}).catch(()=>{});
+{const s=document.createElement('script');s.src='brain-data.js';s.onload=()=>{netCells=BRAINDATA.cells.pn;loadNet(BRAINDATA)};s.onerror=()=>{who(()=>L('The neuron file did not load. The game still works.','Nöron dosyası yüklenmedi. Oyun yine de çalışıyor.'))};document.body.append(s)}
+for(const f of document.querySelectorAll('footer')){const tr=f.dataset.l==='tr',P=x=>tr?`%${Math.round(x)}`:`${Math.round(x)}%`,ns=[2,3,4,5];
+  f.querySelector('.bars').innerHTML=ns.map(n=>{const m=WEIGHTS.match[n];return`<div class="bar"><span>${n} ${tr?'oyuncu':'players'}</span><div><i style="width:${m.percent}%"></i><u style="left:${m.luck}%"></u></div><span>${P(m.percent)}</span></div>`}).join('');
+  const q=ns.map(n=>P(WEIGHTS[n].reduce((s,f)=>s+f.trained_vs_greedy.win,0)/n)).join(', '),z=ns.map(n=>P(WEIGHTS.shuffled[n])).join(', '),g=Math.min(...ns.map(n=>WEIGHTS.match[n].games));
+  f.querySelector('.barnote').textContent=tr?`Her satır en az ${g} deneme setinden. Herkes hamlelerinin %2'sini rastgele yaptı. Set sayısı az olduğu için her oran yaklaşık 10 puan şaşabilir. İleriyi düşünmeden kazandığı oranlar: ${q}. Girişleri karıştırılmış bir kontrol beyni ise şu oranları alıyor: ${z}. Yani gerçek dizilim mangalada belirgin bir üstünlük sağlamıyor.`:`From ${g} or more test sets per row, with everyone making a random move 2% of the time. That is few, so each could be off by about 10 points. Without planning ahead it wins ${q}. A control brain with shuffled inputs then wins ${z}, so the real layout gives no clear advantage at mancala.`}
 const ok=c=>c&&[2,3,4,5].includes(c.n)&&Array.isArray(c.kinds)&&c.kinds.length===5&&c.kinds.every(k=>KINDS[k])&&c.speed>=1&&c.speed<=8;
-try{const c=JSON.parse(localStorage.getItem('flymancala3'));if(ok(c))cfg={...cfg,...c,extra:!!c.extra}}catch(x){}
+let first=false;try{const c=JSON.parse(localStorage.getItem('flymancala4'));if(ok(c)){cfg={...cfg,...c,board:TABLE[c.board]?c.board:'banana'};if(c.lang!=='tr'&&c.lang!=='en')cfg.lang=L('en','tr')}first=!c}catch(x){}
 const h=window.claude&&window.claude.hot;
-if(h&&h.snapshot)h.snapshot(()=>({cfg,board,turn,past}));
-const boot=d=>{size();if(d&&ok(d.cfg)&&d.board){cfg=d.cfg;start(d)}else start();requestAnimationFrame(draw)};
+if(h&&h.snapshot)h.snapshot(()=>({cfg,board,turn,past,setNo,base}));
+const boot=d=>{size();if(d&&ok(d.cfg)&&d.board){cfg={...cfg,...d.cfg};if(d.base){setNo=d.setNo;base=d.base}start(d)}else start();layout();requestAnimationFrame(draw);if(first&&!(d&&d.board))openGuide()};
 h&&h.ready?h.ready(boot):boot(h&&h.data);
-window.__fly=()=>({focus,fired:count10.length,flyAt:flies.map(f=>{const q=f.mod.o.position.clone();q.y+=.3;q.project(cam);return[(q.x+1)/2,(1-q.y)/2]}),turn,over,board,shown,run,net:!!nets.kc});
+window.__fly=()=>({peek,holes:Array.from({length:E.TOTAL_POS},(_,i)=>{const q=at(place(i)).project(cam);return[(q.x+1)/2,(1-q.y)/2]}),setNo,pts,focus,fired:count10.length,flyAt:flies.map(f=>{const q=f.mod.o.position.clone();q.y+=.3;q.project(cam);return[(q.x+1)/2,(1-q.y)/2]}),turn,over,board,shown,run,net:!!nets.kc});
 }
 </script></body></html>
