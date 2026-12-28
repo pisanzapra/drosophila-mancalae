@@ -97,7 +97,7 @@ const $=i=>document.getElementById(i),TAU=Math.PI*2;
 const FLY=[
  {n:'D. melanogaster',c:'#d8703f',body:'#b98246',band:'#4a2a14',eye:'#a3160f',size:1},
  {n:'D. suzukii',c:'#d9b13b',body:'#b0702c',band:'#3b2110',eye:'#b01c14',size:1.04,spot:1},
- {n:'D. virilis',c:'#5d8fc2',body:'#5b4a3c',band:'#241a13',eye:'#7d0f12',size:1.16},
+ {n:'D. virilis',c:'#5d8fc2',body:'#2b2320',band:'#0f0b09',eye:'#6d1013',size:1.16},
  {n:'Z. indianus',c:'#b78cf0',body:'#a4521f',band:'#6b3112',eye:'#8c1712',size:1.02,stripes:1},
  {n:'D. hydei',c:'#7fa46a',body:'#6e5138',band:'#1f140c',eye:'#5e0d0f',size:1.12,mottle:1}];
 const KINDS={you:['You','Sen'],trained:['Trained fly','Eğitimli sinek'],greedy:['Greedy fly','Açgözlü sinek'],random:['Newborn fly','Yeni doğmuş sinek']};
@@ -239,11 +239,11 @@ const tmp=new V();
 // slow device: draw both views at a lower resolution, in two steps
 let big='',quality=1,ft=0,fn=0,fl=0;
 function adapt(t){const d=t-fl;fl=t;if(document.hidden||d>8000){ft=fn=0;return}ft+=d;if(++fn<4||ft<1500)return;const a=ft/fn;ft=fn=0;if(a>50&&quality>.35){quality=quality>.7?.7:quality>.5?.5:.35;size()}}
-// more real photos in each fly card: arrows or a swipe change the picture, its label and its credit
+// more real photos in each fly card: one frame with our 3D model first; arrows or a swipe change the picture, its label and its credit
 const CC={by:['CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'],sa:['CC BY-SA 4.0','https://creativecommons.org/licenses/by-sa/4.0/'],0:['CC0','https://creativecommons.org/publicdomain/zero/1.0/']},INAT='https://www.inaturalist.org/observations/';
 const MORE={melanogaster:[['Mike Palmer','414634023',0],['Corinne Benavides','409034779','by']],suzukii:[['Stephan Mende','421771326','by','male','erkek'],['Chris Baer','417394410','by']],indianus:[['kbkash','339014008',0],['Ömer Selim Kaya','331416893','sa']],hydei:[['Grey Smith','416592834','by'],['AJ Cann','411979246',0]]};
-for(const f of document.querySelectorAll('.ph')){const k=f.dataset.k,more=MORE[k];if(!more)continue;const tr=f.closest('footer').dataset.l==='tr',img=f.querySelector('img'),cap=f.querySelector('figcaption'),cr=f.closest('article').querySelector('.credit'),n=more.length+1,c0=cap.textContent,h0=cr.innerHTML,a0=img.alt;let i=0,x0=null;
-  const go=d=>{i=(i+d+n)%n;const m=more[i-1],real=tr?'Gerçeği':'The real one',ex=m&&m[3]?` (${tr?m[4]:m[3]})`:'';img.src=`photos/${k}${i?'-'+(i+1):''}.jpg`;cap.textContent=`${m?real+ex:c0} ${i+1}/${n}`;img.alt=m?(tr?`Gerçek ${k} sineği`:`A real ${k} fly`)+`${ex}, ${i+1}/${n}`:a0;
+for(const f of document.querySelectorAll('.ph')){const k=f.dataset.k,more=MORE[k]||[],old=f.previousElementSibling,model3=old.querySelector('canvas'),c3=old.textContent;f.prepend(model3);old.remove();const tr=f.closest('footer').dataset.l==='tr',img=f.querySelector('img'),cap=f.querySelector('figcaption'),cr=f.closest('article').querySelector('.credit'),n=more.length+2,c0=cap.textContent,h0=cr.innerHTML,a0=img.alt;let i=0,x0=null;
+  const go=d=>{i=(i+d+n)%n;const m=more[i-2],p=Math.max(1,i);model3.hidden=i>0;img.hidden=!i;cr.style.visibility=i?'':'hidden';const real=tr?'Gerçeği':'The real one',ex=m&&m[3]?` (${tr?m[4]:m[3]})`:'';img.src=`photos/${k}${p>1?'-'+p:''}.jpg`;cap.textContent=`${i?m?real+ex:c0:c3} ${i+1}/${n}`;img.alt=m?(tr?`Gerçek ${k} sineği`:`A real ${k} fly`)+`${ex}, ${i+1}/${n}`:a0;
     cr.innerHTML=m?`${tr?'Fotoğraf':'Photo'}: <a href="${INAT+m[1]}">${m[0]}</a>, <a href="${CC[m[2]][1]}">${CC[m[2]][0]}</a>, ${tr?'düzenlendi':'edited'}`:h0};
   for(const d of[-1,1]){const b=document.createElement('button');b.type='button';b.className=d<0?'prev':'next';b.setAttribute('aria-label',d<0?(tr?'Önceki fotoğraf':'Previous photo'):(tr?'Sonraki fotoğraf':'Next photo'));b.innerHTML=`<svg viewBox="0 0 16 16" aria-hidden="true"><path d="${d<0?'M10 3L5 8l5 5':'M6 3l5 5-5 5'}"/></svg>`;b.onclick=()=>go(d);f.append(b)}
   cap.setAttribute('aria-live','polite');f.addEventListener('touchstart',e=>{x0=e.touches[0].clientX},{passive:true});f.addEventListener('touchend',e=>{if(x0===null)return;const d=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(d)>40)go(d<0?1:-1)});go(0)}

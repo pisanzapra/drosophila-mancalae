@@ -26,12 +26,6 @@ r("r=st?.497:.335;","r=st?.497:.372-hole;");r("r:st?.046:Math.min(.05,.335*slot*
 // nothing sticks through the wall of its hole
 r("d=R*.66*Math.sqrt((j+.35)/per)*(1-l*.12)","d=Math.max(.02,R*.86-SEED[0]/2/MM())*Math.sqrt((j+.35)/per)*(1-l*.12)");
 r("d=R*(m<4?.38:.54+l*.05)*Math.sqrt((j+.55)/m)","d=Math.min(R*(m<4?.38:.54+l*.05),Math.sqrt(Math.max(.001,R*R*.64-k*k*.3)))*Math.sqrt((j+.55)/m)");
-// fly cards: one frame, our 3D model first, then the real photos
-r("const k=f.dataset.k,more=MORE[k];if(!more)continue;","const k=f.dataset.k,more=MORE[k]||[],old=f.previousElementSibling,model3=old.querySelector('canvas'),c3=old.textContent;f.prepend(model3);old.remove();");
-r("n=more.length+1,","n=more.length+2,");
-r("i=(i+d+n)%n;const m=more[i-1],","i=(i+d+n)%n;const m=more[i-2],p=Math.max(1,i);model3.hidden=i>0;img.hidden=!i;cr.style.visibility=i?'':'hidden';");
-r("real=tr?'Gerçeği':'The real one',ex=","const real=tr?'Gerçeği':'The real one',ex=");
-r("img.src=`photos/${k}${i?'-'+(i+1):''}.jpg`;cap.textContent=`${m?real+ex:c0} ${i+1}/${n}`","img.src=`photos/${k}${p>1?'-'+p:''}.jpg`;cap.textContent=`${i?m?real+ex:c0:c3} ${i+1}/${n}`");
 r("<title>Drosophila mancalae</title>","<title>Drosophila mancalae, true size</title>");r("<h1>Drosophila mancalae</h1>","<h1>Drosophila mancalae, true size</h1>");
 r("$('sub').textContent=L(","$('sub').textContent=L('Flies, larvae, seeds and boards are all to scale. ','Sinekler, larvalar, tohumlar ve tahtalar gerçek oranlarında. ')+L(");
 // shared files are one folder up
