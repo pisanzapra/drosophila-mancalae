@@ -8,7 +8,8 @@ There is also a [true-size version](true-size/), where flies, larvae, seeds and 
 
 - `rules.js`: the game rules, explained at the top of the file; test them with `node train/test-rules.js`
 - `brain.js`: Kenyon cell network using the real input wiring; only the readout learns
-- `train/train.js`: self-play TD training and test matches: `node train/train.js <players> <seconds> [fly 1-5 | shuffle]`
+- `train/teach.js`: how the flies for 3 to 5 players learn, from sets imagined to the end: `node train/teach.js <players> <seconds> [runs at once]`
+- `train/train.js`: self-play TD training, used for 2 players, and test matches: `node train/train.js <players> <seconds> [fly 1-5 | shuffle]`
 - `train/all.sh`: trains every fly again and rebuilds the page: `sh train/all.sh <seconds per fly> [runs at once]`
 - `train/match.js`: test games for the flies as they play in the game: `node train/match.js <players> <seconds> [greedy | quick | random]`
 - `connectome/wiring.py`: Male CNS tables to `wiring.json` and `cells.json`
@@ -20,7 +21,7 @@ There is also a [true-size version](true-size/), where flies, larvae, seeds and 
 
 Real: neuron shapes (simplified) and the synapse counts along the path: inputs, Kenyon cells, output neurons, next neurons, descending neurons.
 
-Made up: which input type stands for which board sense, and the spike timing. Boards are judged by one learned sum over the Kenyon cells, and a fly plans several turns ahead with ordinary search code. Activity after them follows real connections but ignores inhibition and does not affect the move.
+Made up: which input type stands for which board sense, and the spike timing. Boards are judged by one learned sum over the Kenyon cells, and planning is ordinary code: with 2 players a fly searches several turns ahead, with 3 to 5 it imagines thousands of whole sets per move while its network picks which moves get the most attention. Activity after them follows real connections but ignores inhibition and does not affect the move.
 
 ## Data
 

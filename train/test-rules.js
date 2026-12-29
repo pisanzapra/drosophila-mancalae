@@ -13,8 +13,11 @@ r = play([3,0,0,5,0,2,0,4,4,4,0,4,4,0], 1, 0); A.deepStrictEqual([r.b[2], r.b[6]
 r = play([0,0,0,0,0,1,9,3,2,0,0,1,0,8], 1, 5); A.deepStrictEqual([r.b[6], r.b[13], r.nextPlayer, r.finisher], [16,8,-1,1]);                      // 4: I finish first, I take the rest
 r = play([4,0,0,0,0,3,9,1,0,0,0,0,0,8], 1, 5); A.deepStrictEqual([r.finisher, r.b[6], r.b[13]], [2,12,13]);                                      // 4: my capture empties the rival, who takes my side
 for (let i = 0; i < 6; i++) A.strictEqual(E.opposite[i], 12 - i);
-let moves = 0; for (let N = 2; N <= 5; N++) { const F = makeConfig({ numPlayers: N, pitsPerPlayer: 6, stonesPerPit: 4 });
+const { makeBrain } = require('../brain.js'), W = require('../connectome/wiring.json'); // the planner's two faster copies of the rules must agree with rules.js
+let moves = 0; for (let N = 2; N <= 5; N++) { const F = makeConfig({ numPlayers: N, pitsPerPlayer: 6, stonesPerPit: 4 }), B = makeBrain(F, 1, W), all = new Uint8Array(3 * F.TOTAL_POS);
   F.opposite.forEach((o, i) => { if (o >= 0) { A.strictEqual(F.opposite[o], i); A.notStrictEqual(F.playerOfIdx(o), F.playerOfIdx(i)); } });
-  for (let g = 0; g < 3000; g++) { let b = F.newBoard(), p = 1; while (p > 0) { const m = F.getValidMoves(b, p); A(m.length); const x = F.applyMove(b, p, m[Math.random() * m.length | 0]); p = x.nextPlayer; moves++;
+  for (let g = 0; g < 3000; g++) { let b = F.newBoard(), p = 1; while (p > 0) { const m = F.getValidMoves(b, p); A(m.length); const i = m[Math.random() * m.length | 0], c = b.slice(), S = F.TOTAL_POS; all.fill(9); all.set(b, S);
+    const n1 = B.sow(c, p, i), n2 = B.drop(all, S, p, i), x = F.applyMove(b, p, i), n = Math.max(0, x.nextPlayer); moves++; p = x.nextPlayer;
+    if (n1 !== n || n2 !== n || b.some((v, j) => v !== c[j] || v !== all[S + j] || all[j] !== 9 || all[2 * S + j] !== 9)) A.fail(`fast copy of the rules differs with ${N} players`);
     A.strictEqual(b.reduce((s, v) => s + v), 24 * N); if (p < 0) A.strictEqual(F.totalPitStones(b), 0); } } }
 console.log('all rules hold;', moves, 'random moves checked');

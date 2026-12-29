@@ -103,12 +103,12 @@ function makeBrain(E, seed, wiring, shuffle) {
 
   // Look at every legal move once. mode: 'trained' | 'greedy'
   function think(b, p, mode, family) {
-    return E.getValidMoves(b, p).map(move => {
+    const list = E.getValidMoves(b, p).map(move => {
       const nb = b.slice(), res = E.applyMove(nb, p, move, family);
       const now = lead(nb, p);
       const on = mode === 'trained' ? (res.gameOver ? [] : fire(nb, p, res.nextPlayer)) : [];
       return { move, nb, res, now, on, future: on.length ? value(on) : 0, score: now + (on.length ? value(on) : 0) };
-    });
+    }); list.root = b.slice(); return list;
   }
   function best(options, rand) {
     let m = -Infinity, c = [];
@@ -148,34 +148,88 @@ function makeBrain(E, seed, wiring, shuffle) {
     }
     return m;
   }
-  // More players: every rival answers with the move that gains it most, the fly's own turns are searched in full.
-  function reply(b, q) {
-    const s = E.pitStart(q); let m = -1e9, x = -1;
-    for (let k = K - 1; k >= 0; k--) if (b[s + k]) { const c = b.slice(), n = sow(c, q, s + k), v = lead(c, q) + (n === q ? 1.5 : 0); if (v > m) { m = v; x = s + k; } }
-    return x;
+  // More players: the fly imagines whole sets, thousands of them. A tree remembers which moves turned out well, and every
+  // player in it goes for its own lead. The network picks which of the fly's own moves deserve the most attention.
+  // Beyond the tree everyone simply takes the most seeds, and playing again counts as one and a half seeds. Boards live in one long array, W numbers each.
+  const W = SIZE, MOST = 60000; let TB, kid, seen, sum, turn;
+  function room() { TB = new Uint8Array(MOST * W); kid = new Int32Array(MOST * K); seen = new Int32Array(MOST); sum = new Float64Array(MOST * N); turn = new Int8Array(MOST); }
+  const now_ = new Uint8Array(W), FAR = new Int16Array(W); for (let i = 0; i < W; i++) FAR[i] = i % (K + 1) === K ? -1 : E.opposite[i];
+  let R = 1; const chance = n => { R ^= R << 13; R ^= R >>> 17; R ^= R << 5; return (R >>> 0) % n; };
+  // sow() again, on the board at offset z in B
+  function drop(B, z, p, i) {
+    const home = p * (K + 1) - 1, s = home - K; let h = B[z + i], l = i;
+    if (h > 1) { B[z + i] = 1; h--; } else B[z + i] = 0;
+    while (h) { if (++l === W) l = 0; if (l !== home && FAR[l] < 0) continue; B[z + l]++; h--; }
+    if (l !== home) {
+      if (l < s || l > home) { if (!(B[z + l] & 1)) { B[z + home] += B[z + l]; B[z + l] = 0; } }
+      else if (B[z + l] === 1 && B[z + FAR[l]]) { B[z + home] += 1 + B[z + FAR[l]]; B[z + l] = 0; B[z + FAR[l]] = 0; }
+    }
+    for (let k = 0, q = p - 1; k < N; k++, q = q + 1 === N ? 0 : q + 1) {
+      const t = z + q * (K + 1); let any = 0; for (let j = 0; j < K; j++) any |= B[t + j];
+      if (!any) { let c = 0; for (let j = 0; j < W; j++) if (FAR[j] >= 0) { c += B[z + j]; B[z + j] = 0; } B[t + K] += c; return 0; }
+    }
+    return l === home ? p : p === N ? 1 : p + 1;
   }
-  function rounds(c, me, n, r, chain) {
-    if (Date.now() > stopAt) throw stopAt;
-    if (!n) return lead(c, me);
-    if (n !== me) { if (r <= 0) return judge(c, me, n); r--; chain = 0; for (let g = 0; n && n !== me && g < 40; g++) n = sow(c, n, reply(c, n)); if (!n) return lead(c, me); }
-    else if (chain > 4) return judge(c, me, n);
-    const s = E.pitStart(me); let m = -1e9;
-    for (let k = K - 1; k >= 0; k--) if (c[s + k]) { const d = c.slice(), q = sow(d, me, s + k); m = Math.max(m, rounds(d, me, q, r, chain + 1)); }
-    return m;
+  const lead0 = (B, p) => { let o = 0; for (let q = 1; q <= N; q++) if (q !== p) o = Math.max(o, B[q * (K + 1) - 1]); return B[p * (K + 1) - 1] - o; };
+  const tryB = new Uint8Array(W), bestB = new Uint8Array(W);
+  // everyone grabs the most seeds until the set is over
+  function playOut(p) {
+    for (let g = 0; p && g < 400; g++) {
+      const s = (p - 1) * (K + 1), home = s + K; let top = -999, ties = 0, next = 0;
+      for (let i = s; i < home; i++) if (now_[i]) {
+        tryB.set(now_); const n = drop(tryB, 0, p, i), v = n ? 2 * (tryB[home] - now_[home]) + (n === p ? 3 : 0) : lead0(tryB, p) > 0 ? 100 : -100;
+        if (v > top) { top = v; ties = 1; } else if (v < top || chance(++ties)) continue;
+        bestB.set(tryB); next = n;
+      }
+      now_.set(bestB); p = next;
+    }
   }
-  // Rescore the options by looking deeper and deeper until the time is up. Returns how many turns or rounds ahead it got.
+  function imagine(options, p, ms) {
+    if (!TB) room(); R = (rnd() * 4294967295 | 0) || 1;
+    const s0 = (p - 1) * (K + 1), liking = new Float64Array(K), path = new Int32Array(400); let nodes = 1, top = -1e9, z = 0, games = 0;
+    options.forEach(o => { top = Math.max(top, o.score); }); options.forEach(o => { z += liking[o.move - s0] = Math.exp((o.score - top) / 3); });
+    options.forEach(o => { liking[o.move - s0] /= z; });
+    TB.set(options.root, 0); turn[0] = p; seen[0] = 0; kid.fill(0, 0, K); sum.fill(0, 0, N);
+    const end = Date.now() + ms;
+    while (nodes < MOST - 1 && ((games & 63) || Date.now() < end)) {
+      let x = 0, d = 0; path[d++] = 0;
+      while (turn[x] && d < 390) {
+        const q = turn[x], s = (q - 1) * (K + 1), log = .25 * Math.sqrt(Math.log(seen[x] + 1)), root = 1.5 * Math.sqrt(seen[x]); let m = -1, pick = 0, ties = 0, fresh = false;
+        for (let i = 0; i < K; i++) if (TB[x * W + s + i]) {
+          const c = kid[x * K + i];
+          if (!c) { if (!fresh) { fresh = true; ties = 0; } if (!chance(++ties)) pick = i; continue; }
+          if (fresh) continue;
+          const v = sum[c * N + q - 1] / seen[c] + log / Math.sqrt(seen[c]) + (x ? 0 : root * liking[i] / (1 + seen[c])); if (v > m) { m = v; pick = i; }
+        }
+        let c = kid[x * K + pick];
+        if (!c) { c = nodes++; kid[x * K + pick] = c; TB.copyWithin(c * W, x * W, x * W + W); turn[c] = drop(TB, c * W, q, s + pick); seen[c] = 0; kid.fill(0, c * K, c * K + K); sum.fill(0, c * N, c * N + N); path[d++] = c; x = c; break; }
+        x = c; path[d++] = x;
+      }
+      for (let j = 0; j < W; j++) now_[j] = TB[x * W + j]; playOut(turn[x]); games++;
+      for (let q = 1; q <= N; q++) { const v = .5 + .5 * Math.tanh(lead0(now_, q) / 15); for (let i = 0; i < d; i++) sum[path[i] * N + q - 1] += v; }
+      for (let i = 0; i < d; i++) seen[path[i]]++;
+    }
+    // the move it kept coming back to wins; scores are shown as the lead it expects
+    let most = 0; for (const o of options) { const c = kid[o.move - s0]; o.tries = c ? seen[c] : 0; most = Math.max(most, o.tries); }
+    let roof = 0; for (const o of options) { const c = kid[o.move - s0]; o.score = c ? 15 * Math.atanh(Math.max(-.999, Math.min(.999, 2 * sum[c * N + p - 1] / seen[c] - 1))) : -99; if (o.tries === most) roof = o.score; }
+    for (const o of options) { if (o.tries < most) o.score = Math.min(o.score, roof - .01); o.future = o.score - o.now; }
+    return games;
+  }
+  // Rescore the options until the time is up. Two players: looks deeper and deeper, returns how many turns ahead it got.
+  // More players: returns how many sets it imagined.
   function plan(options, p, ms, deepest) {
+    if (N > 2) return imagine(options, p, ms);
     stopAt = Date.now() + ms; let done = 0;
     for (let d = 1; d <= (deepest || 12); d++) {
       let v;
       try {
         v = options.map(o => { const c = Uint8Array.from(o.nb), n = o.res.gameOver ? 0 : o.res.nextPlayer; if (!n) return lead(c, p);
-          return N === 2 ? duel(c, p, n, n === p ? d + .66 : d, -1e9, 1e9, 1) : rounds(c, p, n, d, 1); });
+          return duel(c, p, n, n === p ? d + .66 : d, -1e9, 1e9, 1); });
       } catch (e) { if (e !== stopAt) throw e; break; }
       options.forEach((o, i) => { o.score = v[i]; o.future = v[i] - o.now; }); done = d;
     }
     return done;
   }
-  return { wires: { from, SRC, SYN, probe, ACTIVE }, NKC, w, think, plan, sow, best, lead, learn, value, fire, drive, landing };
+  return { wires: { from, SRC, SYN, probe, ACTIVE }, NKC, w, think, plan, sow, drop, best, lead, learn, value, fire, drive, landing };
 }
 if (typeof module !== 'undefined') module.exports = { makeBrain };

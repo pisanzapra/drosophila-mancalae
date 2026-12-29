@@ -1,5 +1,6 @@
 // node train/match.js <players> <seconds> [opponent: greedy | quick | random] [deepest]
 // One planning fly, as in the game, against copies of the opponent. quick = the same flies without planning.
+// depth: turns looked ahead with 2 players, sets imagined per move with more.
 const { makeConfig } = require('../rules.js'), { makeBrain } = require('../brain.js'), W = require('../connectome/wiring.json');
 const N = +process.argv[2], SEC = +process.argv[3], FOE = process.argv[4] || 'greedy', MAX = +process.argv[5] || 2, R = Math.random;
 const E = makeConfig({ numPlayers: N, pitsPerPlayer: 6, stonesPerPit: 4 });
