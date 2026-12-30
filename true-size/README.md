@@ -1,8 +1,8 @@
 # Drosophila mancalae, true size
 
-The same game with everything on the boards at its real size. **Play it: https://pisanzapra.github.io/drosophila-mancalae/true-size/**
+The game with everything on the boards at its real size. It is part of the main game: choose **True size** next to the board buttons, or open https://pisanzapra.github.io/drosophila-mancalae/#true-size
 
-It shares the brain data and photos of the main game, so to play from your computer, download the whole repository and open `true-size/index.html`. After changing the main game, run `node build.js` and then `node true-size/make.js`. Credits and licences are in the [main README](../README.md).
+The page in this folder only leads there, so older links keep working. The sizes are set in `template.html` (`MM`, `LARVA`, `SEED`, and `mm` for each fly). Credits and licences are in the [main README](../README.md).
 
 | Thing | Size used | Where it comes from |
 | --- | --- | --- |
