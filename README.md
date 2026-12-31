@@ -1,5 +1,7 @@
 # Drosophila mancalae
 
+[![Two fruit flies play mancala on a banana slice while the neurons of a 3D fly brain light up](preview.webp)](https://pisanzapra.github.io/drosophila-mancalae/)
+
 3D drosophilid species play classic Turkish Mangala, for 2 players or extended to 5, on a banana slice, a kiwi slice or a petri dish, with crawling larvae or seeds as pieces, next to a whole fruit fly brain whose neurons light up as they choose. **Play it: https://pisanzapra.github.io/drosophila-mancalae/**
 
 Or open `index.html` in a browser (it needs internet for three.js and fonts; keep `wiring.js` and `brain-data.js` beside it). The page is in English and Turkish. Take a seat yourself: pointing at a pit shows where the move ends, and a trained fly can suggest one. Click a fly to see its own network: all flies use the same scanned neurons, but each has its own links from board senses to inputs and its own training.
